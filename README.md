@@ -26,7 +26,9 @@ adota uma regra única.
 > (b) **comercialização P2P de ovos** aprovada com escrow, taxa da casa de 10% e vitrine com
 > **árvore genealógica de 3 gerações pesando no temperamento herdado** (dossiês 04 §10.1 e
 > §11.1a, 02 §6, 06 P4). Regra inegociável mantida: raridade nunca é comprada nem anunciada
-> antes de chocar.
+> antes de chocar. Backlog de melhorias do sistema de ovos registrado em 04 §10.2 (E1–E10;
+> MVP: casca procedural, certificado de linhagem, diário da incubadora, custo honesto,
+> anti-fazenda de cooldowns) e fluxo de UI em 08 §5.3.
 
 ---
 

@@ -96,7 +96,23 @@ Sem tab bar de 5 ícones: o jogo é uma tela só com drawers. Menos menu, mais b
 - A foto não é enviada; aviso curto: "a imagem fica no seu aparelho".
 - Limite diário visível ("3 de 5 fotos hoje") — sem frustração surpresa.
 
-### 5.3 Editar a casa
+### 5.3 Ovo: incubar, anunciar, comprar (backlog 04 §10.2)
+
+```text
+Incubar: [Ninho] → ovo pulsa + diário ("eco" do dia, dias restantes) → choca → nomeação
+Analisar antes de criar: painel "custo deste ovo" (ração ≈ X, camas/dia = Y, cooldown restante)
+Vender:  [Social → Meus ovos] → "anunciar" → card automático: casca procedural + pedigree
+         (3 gerações, arquétipos) + rating do vendedor → preço (piso sugerido) → escrow invisível
+Comprar: [vitrine] → toca no ovo → gira a casca (visual), lê a árvore → "comprar" →
+         confirmação simples → notificação só quando chocar (sem spam de progresso)
+```
+
+- A casca procedural é o "unboxing honesto": dá personalidade sem prometer raridade (04 §11.2).
+- Nunca mostrar percentual de raridade na vitrine; no máximo selos qualitativos da família
+  ("linhagem Zen", "puxou o bisavô").
+- Leilões (Fase 2): contagem visível + extensão anti-sniping com aviso "tempo extra!".
+
+### 5.4 Editar a casa
 
 ```text
 [Casa] → "Editar" → grade aparece → escolher móvel → arrastar → encaixe magnético
@@ -108,7 +124,7 @@ Sem tab bar de 5 ícones: o jogo é uma tela só com drawers. Menos menu, mais b
 - Item novo comprado entra no inventário da casa, não direto no chão.
 - Visitante vê o layout, não edita.
 
-### 5.4 Voltar depois de dias
+### 5.5 Voltar depois de dias
 
 ```text
 app abre → pet corre ou ignora (depende de humor) → balão "sentiu sua falta"
@@ -118,7 +134,7 @@ app abre → pet corre ou ignora (depende de humor) → balão "sentiu sua falta
 
 Nada de tela de "você negligenciou". O resumo é informativo e o pet expressa o resto.
 
-### 5.5 Morte
+### 5.6 Morte
 
 ```text
 aviso (push) → app abre → cena curta de despedida → memorial

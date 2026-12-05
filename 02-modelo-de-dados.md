@@ -423,6 +423,11 @@ create table egg_listing (
   state        text not null default 'open'
                check (state in ('open','sold','cancelled','expired'))
 );
+
+-- Backlog 04 §10.2 (rascunho, não aplicado ainda):
+-- E3 leilões: egg_listing.kind in ('fixed','auction') + tabela egg_bid com anti-sniping;
+-- E9 garantia: egg_sale.txn_partial_refund + janela hatch_health_window (48h);
+-- E1 casca: shell_visual jsonb derivado do hash do genome (não armazenar — recomputável).
 create index listing_open on egg_listing (price) where state = 'open';
 
 create table egg_sale (

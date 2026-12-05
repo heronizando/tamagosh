@@ -282,6 +282,24 @@ Ovos deixam de ser só subproduto da reprodução e viram **bem negociável entr
 **Nunca:** vender ovo com raridade pronta, loot box de ovos, ou ovo por dinheiro real direto
 (o dinheiro real continua só em cosméticos/casas/QoL — D14 do README).
 
+### 10.2 Melhorias propostas para o sistema de ovos (backlog priorizado)
+
+| # | Melhoria | Ideia concreta | Por quê / risco que resolve | Fase |
+|---|---|---|---|---|
+| E1 | **Casca procedural = produto visual** | A vitrine renderiza a casca a partir do hash do genoma: padrão (listras/pintas/zigue-zague), cor e brilho mudam por linhagem; brilho sutil entrega *classe* da família sem revelar raridade rolada | Transforma "gato por caixa" em compra informada dentro da regra §11.2; vira meme orgânico ("aquela casca azul-rugosa é sempre Excêntrico") | MVP |
+| E2 | **Certificado de linhagem** | Card do ovo = pedigree 3D-ish (avós/bisavós com arquétipo + mini-retrato), taxa de eclosão histórica do vendedor, assinatura do criador e `genome.seed` verificável no app | Reduz fraude e assimetria de informação no P2P; rating solto (§10.1) ganha substância auditável | MVP |
+| E3 | **Leilões avulsos** | Formato `open` (preço fixo) + `auction` (24–72 h, lances, anti-sniping: lance nos últimos 2 min estende a janela); escrow igual, taxa 10% | Ovos de linhagem rara hoje teriam preço arbitrado pelo piso/teto; leilão descobre preço real e cria eventos sociais ("leilão do domingo") | Fase 2 |
+| E4 | **Diário da incubadora** | Tela do ovo mostra: dias restantes, pulsação da casca, "eco" (uma frase enigmática por dia derivada do temperamento pré-natal de §11.1a, nunca um número) | Antecipação é o loop emocional do ovo; hoje há só timers secos (cortejo→gestação→ovo→choca) | MVP |
+| E5 | **Custo de oportunidade honesto** | Exibir na criação: "este ovo custa ~Xração + Y camas/dia"; incubadora própria acelera eclosão −25%, aluguel não | Evita fazendas inconscientes de ovos; alinha com o sink de economia (§12) | MVP |
+| E6 | **Ovo herdeiro póstumo** | Se o pet morre durante gestação/cortejo, o ovo existente recebe selo "herdeiro de [nome]" + memorial vinculado na árvore (`02` §3.1) | Momento emocional forte, zero código novo de genética — só um join na closure table | Fase 2 |
+| E7 | **Amostra de temperamento** | Na eclosão, revelar 1 dos 4 eixos (ex.: "curioso desde o primeiro minuto"); restante se revela jogando | Converte a rolagem de raridade em narrativa; protege "sem compra de raridade" mantendo valor de linhagem | Fase 2 |
+| E8 | **Sincronia de cooldowns** | Anti-fazenda: se os mesmos dois pets geraram ≥3 ovos, cooldown escala 7→14→21 dias; criar conta nova para contornar = flag de farm | Fecha o único loophole de inflação de ovos que as regras atuais deixam aberto | MVP |
+| E9 | **Garantia de saúde pós-escrow** | Janela de 48 h após eclosão: filhote nasce doente/inviável → devolução parcial automática via ledger, penalidade leve no rating | Sem isso, o comprador absorve risco que deveria ser do vendedor; reduz disputas/manuais | Fase 2 |
+| E10 | **Decisão pendente: moeda real em ovos** | Opção A (atual): só moeda do jogo. Opção B: ovo "premium" por dinheiro real **somente** de NPCs/linhagens fundadoras, nunca P2P | B abre receita direta mas exige compliance pesado (LGPD/menores, `05`); recomendação: manter A até haver base ativa | Pós-launch |
+
+**Ordem sugerida:** E1+E4+E5 (polimento do loop atual, baixo custo) → E2+E8 (integridade do
+mercado antes de abrir a vitrine) → E3/E6/E7/E9 (Fase 2) → E10 só com tração.
+
 ---
 
 ## 11. Genética e raridade
