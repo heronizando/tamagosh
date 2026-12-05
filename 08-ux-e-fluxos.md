@@ -194,14 +194,23 @@ mapa do parque (bioma real da região) → check-in (3 provas, 05 §6) → porta
 
 ### 5.7 Morte
 
+*(Reescrito em 2026-12-06 para casar com a máquina de estados de 04 §8 — o fluxo antigo
+ia direto de "aviso" para despedida, sem os estados intermediários nem o resgate.)*
+
 ```text
-aviso (push) → app abre → cena curta de despedida → memorial
+crítico ("aninhado", ícone pulsante) → janela 12 h: jogador resolve a causa? ── sim → recuperação gradual
+        │ não                                                            (voltas: 3 dias de "convalescença")
+        ▼
+despedida (porta aberta 24 h; push único "X precisa de você agora")
+        ├─ guardião contratado/visita solidária → volta p/ crítico estável
+        └─ expira ou jogador confirma → cena curta de despedida → memorial
              → opções: "plantar uma árvore" (cosmético grátis) · "ver linhagem" · "continuar"
 ```
 
-- Sem "reviver por 99 moedas".
-- Sem contagem regressiva.
-- O memorial é permanente e exportável no JSON da conta.
+- Sem "reviver por 99 moedas". O resgate só existe **antes** do óbito confirmado (guardião).
+- Sem contagem regressiva na tela; o estado aparece como sentimento animado (§5.4b).
+- Conta abandonada nunca gera morte: custódia após 60 dias (04 §8.5) — o retorno é "estiveram seguros".
+- O memorial é permanente e exportável no JSON da conta; registra causa traduzida em frase.
 
 ---
 

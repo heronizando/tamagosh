@@ -39,7 +39,12 @@ Ela nunca é a primeira consequência — é a quinta.
 | 48 h | fome, estresse | "estou com fome" |
 | 72 h | saúde cai **se** a casa for ruim | "não estou bem" |
 | 120 h | risco | "por favor, volte" |
-| autonomia + 24 h com saúde 0 por 12 h | morte | despedida + memorial |
+| autonomia + 24 h | **despedida** (resgatável por guardião por 24 h) → só então morte | despedida + memorial |
+
+*(Atualizado 2026-12-06: a condição antiga — "ausência > autonomia+24 h **com saúde 0 por
+12 h**" — era logicamente inalcançável para jogadores presentes e injusta para ausentes.
+A regra canônica agora é a máquina de estados de 04 §8: ausência drena recursos, nunca mata
+diretamente; morte exige causa ativa contínua + janela esgotada + sem guardião.)*
 
 A autonomia varia **36 h (carente) a 120 h (independente)** e sobe com conforto, amigos na
 casa e freezer cheio. Ou seja: um pet independente numa casa boa resiste ~6 dias; um carente

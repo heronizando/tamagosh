@@ -58,14 +58,23 @@ Integração em segmentos de 1 h (muda de estado no máximo 1×/h) — barato e 
 
 ### 3.2 Morte
 
+*(Aprimorada na revisão de 2026-12-06 — regras completas, estados e causas em §8; antes
+disso esta seção era a única especificação e tinha um buraco lógico: saúde 0 ≥ 12 h só
+acontece com o dono presente, mas a condição 2 exigia ausência > autonomia+24 h.)*
+
 Morte **só** quando, simultaneamente:
 
-1. `saude = 0` por **≥ 12 h contínuas**; e
-2. ausência real do dono **> autonomia + 24 h** (ver §7); e
-3. nenhum "pet sitter" ativo.
+1. `saude = 0` por **≥ 12 h contínuas** (ou terminalidade declarada, ver §8.1); e
+2. pelo menos uma **causa canônica** ativa durante toda a janela (§8.2); e
+3. nenhum **guardião** ativo (pet sitter, visita solidária ou ninho-albergue, §8.4).
 
-Sem as três, o pet entra em **coma reversível** (saúde 1) e o jogador recebe aviso. Isso
-elimina a morte por bug, por fuso ou por servidor fora.
+O tempo de ausência **não é mais gatilho direto de morte** — ele apenas drena os recursos
+que sustentam a saúde (freezer → fome → saúde). Com a escada de avisos de §7, isso torna a
+morte matematicamente inalcançável sem que o jogador tenha visto ~5 dias de avisos. Elimina
+morte por bug, fuso, servidor fora — e agora também por "esqueci o app aberto".
+
+Sem as três condições, o pet entra em **estado crítico** ("aninhado", HP 1) e o jogador
+recebe aviso. Estado crítico não degrada sozinho para morte: exige causa ativa contínua.
 
 ---
 
@@ -177,10 +186,10 @@ carente (36 h), a escada inteira comprime proporcionalmente.
 | 48 h | fome, estresse sobem | "estou com fome" |
 | 72 h | saúde começa a cair (se condições ruins) | "não estou bem" |
 | 120 h | risco real | "por favor, volte" |
-| > autonomia + 24 h com saúde 0 por 12 h | morte | tela de despedida + memorial |
+| > autonomia + 24 h | risco máximo, "chamado de socorro" (§8.3) | push prioritário + opção de guardião remoto |
 
-- **Pet sitter:** 7 dias, 1 grátis por estação, depois 150 moedas. Pausa a morte, não a
-  saudade (amizade ainda cai, mas menos).
+- **Pet sitter:** 7 dias, 1 grátis por estação, depois 150 moedas. Pausa a morte (atua como
+  guardião, §8.4), não a saudade (amizade ainda cai, mas menos).
 - **Modo viagem:** o jogador declara ausência; o jogo sugere freezer cheio + sitter.
 - Notificações locais são agendadas no pause; push cobre o caso de o app nunca reabrir.
 - **Nunca** morrer por: servidor fora, fuso, atualização, bug. O cálculo só usa tempo
@@ -190,13 +199,89 @@ carente (36 h), a escada inteira comprime proporcionalmente.
 
 ## 8. Morte, memorial e luto
 
-- Tela de despedida com o histórico do pet (dias, apelidos, conquistas), sem culpa explícita.
+*(Seção expandida na revisão de 2026-12-06: antes havia só a política de memorial; as
+condições viviam em §3.2/§7 com uma contradição lógica entre eles. Agora §3.2 é o resumo
+e §8 é a especificação canônica.)*
+
+### 8.1 Máquina de estados (canônica)
+
+```text
+saudável ──(HP < 40 por 6 h)──► debilitado ──(HP = 0)──► crítico ("aninhado", HP travado em 1)
+   ▲                                 │                        │
+   └──────(causa resolvida)──────────┴────(causa resolvida)───┤
+                                                             │ causa ativa ≥ 12 h contínuas
+                                                             ▼
+                                                          despedida (porta aberta ≥ 24 h)
+                                                             │ sem intervenção
+                                                             ▼
+                                                            falecido ──► memorial + herdeiro
+```
+
+Regras da máquina:
+
+- **crítico nunca degrada sozinho**: exige causa ativa contínua por 12 h. Dormir, lag,
+  servidor fora ou app fechado **pausam o relógio da janela** (só `resolve-absent` avança
+  condições, e ele mesmo trata ausência como dreno de recursos, não como timer de morte).
+- **debilitado → crítico tem "freio de emergência"**: ao cruzar HP = 0 pela primeira vez,
+  um pet com vínculo ≥ 90 (§9.1) ganha *último fôlego*: HP volta a 15 uma única vez por
+  vida, com cena curta e aviso claro. Não é revive pago — é narrativa de vínculo, e métrica
+  de design (deve salvar ~1 morte a cada muitas; se salvar > 30%, o dreno está forte demais).
+- **despedida ≠ óbito**: ao esgotar a janela de 12 h, o jogo abre uma porta de 24 h em que
+  qualquer guardião (§8.4) reverte para crítico estável. É a correção do caso "estava de
+  férias, abri o app tarde". Depois de confirmada (ou expirada), é irreversível.
+
+### 8.2 Causas (`death_cause`)
+
+| Causa | Condição | Frequência esperada |
+|---|---|---|
+| `inania` | fome = 0 por ≥ 24 h (freezer vazio e sem alimentação) | dominante (~70%) |
+| `descuridio` | estresse ≥ 90 e HP = 0 por ≥ 24 h (ambiente hostil crônico) | raro |
+| `intemperie` | frio/calor extremo ≥ 12 h **com porta aberta e sem abrigo/aquecedor** (§14/§16) | sazonal |
+| `agressao` | agressão recebida no parque com reatividade extrema (§9.2/§24) | episódico |
+| `idade` | **não existe** — velhice nunca mata (D9); sênior tem Passagem voluntária (§6.1) | — |
+| `bug/fuso/offline` | **impossível por construção** — tempo canônico + conditions explícitas | 0 |
+
+A causa alimenta o epitáfio e o diário do memorial ("partiu dormindo ao lado da geladeira
+cheia" vs. "partiu numa noite fria no quintal") — a mesma mecânica de E1/E6 dos ovos gera
+história aqui de graça.
+
+### 8.3 Chamado de socorro (novo)
+
+Quando o pet entra em despedida com o dono ausente, dispara **um único push prioritário**
+(opt-in no onboarding, respeitando os caps de §7 de notificações): *"{{nome}} precisa de
+você agora."* Sem contagem regressiva na tela de login, sem som de alarme (coerente com a
+regra anti-ansiedade de §15/§23). Se o jogador não puder intervir, pode contratar guardião
+remoto direto na notificação (pet sitter com desconto de emergência, ou visita solidária).
+
+### 8.4 Guardões (rede de segurança, novo)
+
+Qualquer um pausa a janela de morte (não pausa saudade nem drenos já ativos):
+
+1. **Pet sitter** pago (já existente, §7);
+2. **Visita solidária**: amigo/amigo-do-parque com permissão de casa (§22) pode "cuidar por
+   um dia" — grátis, máx. 1×/semana por pet, cria reciprocidade social sem chat;
+3. **Ninho-albergue**: item de casa (tier médio+) que mantém 1 pet em modo custódia por até
+   7 dias/lifetime — pensado para hospitalização/viagem longa declarada no modo viagem.
+
+### 8.5 Política de contas abandonadas
+
+Conta inativa **não mata pets**. Após 60 dias sem qualquer sync, os pets entram em
+*custódia* (congelados, HP travado, sem dreno) com memorial parcial pronto caso o dono
+nunca volte. Ao retornar: "seus pets estiveram seguros" — nunca "seus pets morreram".
+Morte por abandono puro é vetada por design (é indistinguível de bug e gera review 1★).
+
+### 8.6 Memorial e luto
+
+- Tela de despedida com o histórico do pet (dias, apelidos, conquistas, **causa traduzida
+  em frase**, sem culpa explícita).
 - Memorial permanente na conta; linhagem continua; itens da casa são liberados.
-- Herdeiro opcional: ovo da linhagem com bônus, **não** substitui automaticamente (o jogador
-  escolhe).
+- Herdeiro opcional: ovo da linhagem com bônus, **não** substitui automaticamente.
+- Árvore genealógica registra a passagem (nó com data + causa + retrato; ecoa E2/E6 dos ovos).
 - **Sem loot box de luto.** Nada de "pague para reviver".
 - Métrica de produto: morte deve ser **rara e compreendida**. Se > 2% dos jogadores ativos
-  perderem um pet por mês, o sistema está punitivo demais.
+  perderem um pet por mês, o sistema está punitivo demais. Nova métrica irmã: **taxa de
+  reversão em despedida** (meta: > 50% das despedidas terminam em resgate, não em óbito —
+  se for menor, a escada de avisos ou o push estão falhando).
 
 ---
 
@@ -617,7 +702,7 @@ novidade se cada uma tiver efeito e personalidade próprios.
 | # | Questão | Recomendação |
 |---|---|---|
 | C1 | 1 ou 3 sessões/dia como alvo? | 2–3 curtas; o pet "sente falta" mas não pune |
-| C2 | Morte permanente ou "fantasma"? | Permanente com memorial + herdeiro; sem revive pago |
+| C2 | Morte permanente ou "fantasma"? | **Fechada na revisão 2026-12-06 (§8)**: permanente com memorial + herdeiro, sem revive pago; máquina de estados com despedida resgatável e custódia para contas abandonadas (abandono nunca mata) |
 | C3 | Academia já no v1? | Não; só quando houver parque (P5) |
 | C4 | Doce vicia demais? | Testar no simulador; se > 50% da dieta, nerfar +18 → +12 |
 | C5 | Sênior indefinido pode encher a casa? | Limite `pets ≤ camas × 2` e Passagem voluntária |
@@ -642,6 +727,7 @@ irmãos. Cada linha aponta onde vive a regra:
 | L6 | **Piso de preço e fee mínimo no mercado** | §22.2 |
 | L7 | **Exportação/exclusão de conta (LGPD)** já cobre backup de progresso? | 05 §(direitos) + nota em §22.4 |
 | L8 | **Parque: biomas, soltar pet, chat, segurança física, custo de sala** | novo §24 + 02 §8 (`park`/`park_visit`/`park_encounter`) + 08 §5.6 + 05 §9 + 06 P5 |
+| L9 | **Morte**: condições contraditórias entre §3.2 e §7; sem causas nomeadas, sem resgate de despedida, sem política para conta abandonada | revisão 2026-12-06 — §3.2 reescrito + §8 expandido (máquina de estados, causas, chamado de socorro, guardões, custódia) |
 
 ---
 

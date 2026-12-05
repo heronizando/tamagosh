@@ -138,8 +138,9 @@ create table pet (
   health            numeric(5,2) not null default 100,
   friendship_owner  smallint not null default 20,
   is_alive          boolean not null default true,
+  life_state        text not null default 'saudavel',   -- saudavel | debilitado | critico | despedida | falecido | custodia (04 §8.1)
   died_at           timestamptz,
-  death_cause       text,
+  death_cause       text,            -- inania | descuridio | intemperie | agressao | passagem (nunca idade/offline; 04 §8.2)
   resolved_through  timestamptz not null,
   version           integer not null default 0,
   created_at        timestamptz not null default now(),
@@ -629,9 +630,24 @@ create table memorial (
   pet_id     uuid primary key references pet(id),
   user_id    uuid not null references app_user(id) on delete cascade,
   epitaph    text,
+  cause      text,                    -- espelho de pet.death_cause no momento do óbito (04 §8.2); 'passagem' p/ sênior voluntário
+  cause_line text,                    -- frase traduzida exibida no memorial ("partiu numa noite fria no quintal")
   traits     jsonb,
   created_at timestamptz not null default now()
 );
+
+-- Guardião ativo do pet (pausa a janela de despedida; tipos em 04 §8.4)
+create table death_guardian (
+  id         uuid primary key,
+  pet_id     uuid not null references pet(id) on delete cascade,
+  type       text not null,           -- sitter | visita_solidaria | ninho_albergue
+  granted_by uuid references app_user(id),   -- amigo que cuidou (null se pago/sistema)
+  starts_at  timestamptz not null default now(),
+  expires_at timestamptz not null,
+  check (type in ('sitter','visita_solidaria','ninho_albergue')),
+  check (expires_at > starts_at)
+);
+create index on death_guardian (pet_id, expires_at desc);
 
 -- Parque Nacional (registro + encontros; salas em tempo real vivem no Colyseus, não aqui)
 create table park (

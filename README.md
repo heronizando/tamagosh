@@ -54,6 +54,13 @@ adota uma regra única.
 > do genoma, háptica leve desligável) e perguntas abertas C6–C8. Offline foi verificado:
 > já coberto em 01/08 (local-first). Acessibilidade e i18n já tinham donos (08 §8, D17).
 >
+> **Morte aprimorada (2026-12-06, 04 §8):** corrigida contradição entre as condições antigas
+> (§3.2 exigia ausência + saúde 0 simultâneos — inalcançável para quem joga todo dia). Agora:
+> máquina de estados (saudável→debilitado→crítico→despedida→falecido), causas nomeadas
+> (`inania`, `descuridio`, `intemperie`, `agressao`, `passagem`), "último fôlego" por vínculo,
+> despedida resgatável 24 h, guardiões (sitter/visita solidária/ninho-albergue) e custódia —
+> conta abandonada nunca mata. Esquema: `pet.life_state`, `memorial.cause*`, `death_guardian`.
+>
 > **Parque Nacional — regras de mundo (2026-12-05, 04 §24, 02 §8, 08 §5.6):** campo aberto
 > contínuo com shards costurados por faixas de transição; **bioma real da região** (coluna
 > `biome` + PostGIS); soltar pet só em zona segura com LIF autônomo e encontros que viram
@@ -140,7 +147,7 @@ para lançar.
 | D6 | Tempo | **Servidor autoritativo** com `lease` de 30 min para jogo offline; ações offline limitadas a 72 h |
 | D7 | Save | **SQLite local + Postgres remoto**; o servidor guarda o estado canônico e o último snapshot válido |
 | D8 | Economia | **Ledger de dupla entrada**, moeda inteira, `idempotency_key` em toda transação; **sem troca de itens entre jogadores no v1.0** |
-| D9 | Morte | **Só por negligência** (nunca por calendário); sênior é terminal mas indefinido, com "Passagem" opcional |
+| D9 | Morte | **Só por negligência** (nunca por calendário/idade/offline); máquina de estados com despedida resgatável, causas nomeadas e custódia p/ conta abandonada (04 §8, revisado 2026-12-06); sênior tem "Passagem" opcional |
 | D10 | Visão | **100% on-device no v1** (ML Kit/TFLite); nuvem só para reclassificação opt-in, limitada |
 | D11 | Clima | **Cache por célula geohash-5, TTL 3 h**, Open-Meteo (conferir licença comercial) |
 | D12 | Widget | **Fora do v1**; notificações locais agendadas + push para avisos de ausência |

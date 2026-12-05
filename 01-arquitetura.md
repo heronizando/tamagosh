@@ -282,7 +282,9 @@ a cada 3 min / ao pausar
 ```text
 job resolve-absent
   ├─ calcula fome, estresse, saúde, amizades, digestão, idade
-  ├─ se saúde = 0 por ≥ 12 h e condição severa -> morte
+  ├─ se HP = 0 com causa ativa: avança a janela crítica (12 h de tempo canônico)
+  │    └─ janela esgotada -> estado "despedida" (resgatável por guardião por 24 h;
+  │       ausência pura NUNCA é causa — só drena recursos. Ver 04 §8)
   ├─ grava pet_event e memória
   └─ agenda push/notificação (se houver token)
 ```
