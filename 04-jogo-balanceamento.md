@@ -406,6 +406,9 @@ jogador ativo`; se subir > 20% em 30 dias, aumenta sumidouro (evento, cosmético
 
 - **Parque Nacional Unificado** por região (shard), instância de 40 jogadores, 12 vagas
   comerciais por instância.
+- O parque é **campo aberto contínuo**, não sala fechada: os shards vizinhos se costuram
+  por faixas de transição (~2 km de sobreposição com players dos dois shards), dando a
+  sensação de país conectado sem exigir uma sala global (detalhes em §24).
 - Entrada **grátis a pé**: check-in GPS + passos + permanência de 2 min. Passe local pago
   (50 moedas) para quem não pode caminhar (acessibilidade).
 - **Anti-monopólio:** 30% das vagas reservadas a jogadores com < 10 estruturas; rodízio
@@ -638,6 +641,7 @@ irmãos. Cada linha aponta onde vive a regra:
 | L5 | **Filtro de nomes de pet** | §22.1 |
 | L6 | **Piso de preço e fee mínimo no mercado** | §22.2 |
 | L7 | **Exportação/exclusão de conta (LGPD)** já cobre backup de progresso? | 05 §(direitos) + nota em §22.4 |
+| L8 | **Parque: biomas, soltar pet, chat, segurança física, custo de sala** | novo §24 + 02 §8 (`park`/`park_visit`/`park_encounter`) + 08 §5.6 + 05 §9 + 06 P5 |
 
 ---
 
@@ -696,3 +700,71 @@ Feeling "vivo" depende tanto de som quanto de sprite; estava ausente do dossiê 
   desligável em Acessibilidade (08 §8).
 - Regra anti-ansiedade: notificações e alertas internos **nunca** usam som alarme agressivo
   — o tom do projeto é cuidado, não culpa (§15, 08 §7).
+
+---
+
+## 24. Parque Nacional — regras de mundo (revisão de lacunas — 2026-12-05)
+
+§13 cobre economia/anti-monopólio; esta seção fecha o que faltava para o parque ser jogável:
+biomas, pets soltos, comunicação e segurança física.
+
+### 24.1 Biomas reais, arte procedural
+
+- Cada parque instancia o **bioma real da região** (Cerrado, Mata Atlântica, Caatinga,
+  Pantanal, Amazônia, Pampa, restinga litorânea…), definido por polígono + classificação
+  no registro do parque (`park` em 02 §8 ganha coluna `biome text`). A "conexão do país"
+  segue as faixas de transição de §13: quem atravessa a borda do shard vê o bioma vizinho
+  mudar gradualmente (ecótono), não um portal brusco.
+- Cenário gerado pelo mesmo motor do forge (11 §2.5): paleta sazonal derivada do clima local
+  (§14) + tiles/props procedurais no MVP; props autorais viram atlas na Fase 2, mesma escada
+  D1–D6 dos pets. Sem artista bloqueando o parque.
+- O clima do parque vem do mesmo provedor do quintal (04 §14) — chuva no parque significa
+  chuva para todos na instância, o que vira evento social ("todo mundo correndo pra fora").
+
+### 24.2 Soltar o pet (mecânica central, regra do pet decide)
+
+- Dentro do raio de pastagem demarcada (zonas seguras do parque), o dono pode **soltar**:
+  o LIF local assume controle autônomo — o pet explora, cumprimenta pets alheios, rola,
+  cheira. Fora da zona segura, soltar é desabilitado (pets não podem "vagar" para dentro
+  de tráfego/eventos).
+- **Encontros geram vínculo**: dois pets soltos que interagem ≥ N min acumulam familiaridade
+  (§9 de 04, tabela de amizade). É o funil orgânico para reprodução na Fase 2 — o parque é
+  onde casais nascem, não o formulário de amizade.
+- **Perdido**: se o dono sair do alcance (> ~300 m) ou fechar o app com o pet solto, o pet
+  volta sozinho para a casa na próxima janela de sync (mesma regra da tempestade, §14), com
+  um "relato do passeio" no diário. Nunca há punição por perder o pet no parque — só história.
+- Recompensa balanceada: +energia e −tédio com cap diário (§14 "Passeio no parque +5"), sem
+  moeda direta — o ganho do parque é social/emocional, não econômico, o que também reduz
+  incentivo a GPS spoof (05 §6).
+
+### 24.3 Comunicação no parque (curada, escalonada)
+
+- **Sem chat livre**, coerente com §22.4. Escada de expressão, da mais barata à mais rica:
+  1. **Bolhas de sentimento** — os ícones animados de §15 aparecem sobre o pet dos outros
+     (o pet "fala" pelo estado, não por texto digitado);
+  2. **Gestos curados** (aceno, sentar, oferecer petisco — mesmos verbos da visita);
+  3. **Frase pronta selecionável** (~30 frases pré-aprovadas por idioma, D17) — nada de
+     texto livre, mas dá conversa de fila de padaria;
+  4. Chat texto livre continua **fora de v1–v3**; só com pipeline de moderação real (06
+     kill-criteria: nunca antes de ter equipe/ferramenta de mods).
+- Reações anônimas por padrão: ninguém sabe *quem* acenou, só que "um visitante" acenou —
+  protege menores e reduz assédio (05).
+
+### 24.4 Segurança física (vida real)
+
+- Notificação suave única ao entrar: "você está soltando o pet em área pública — fique de
+  olho no trânsito/pessoas". Nada de gamificação perigosa: **zero recompensas por velocidade,
+  distância percorrida ou locais raros**; check-in exige permanência (imóvel), o que já mata
+  o incentivo a correr olhando pro celular.
+- Eventos nunca marcam pontos GPS obrigatórios; participação presencial é opcional (versão
+  assíncrona "eco do parque" para quem não pôde ir).
+
+### 24.5 Capacidade e custo (confirmação de 01 §9.5)
+
+- Sala Colyseus por instância (40 players + pets como entidades leves: só id + pose +
+  gesto, sem snapshot do cérebro trafegando). Faixas de transição trocam apenas lista de
+  entities visíveis — sem servidor global.
+- Kill criterion operacional (06 §parque): se o custo/mês de salas > X ou a instância média
+  tiver < 8 players online, o parque encolhe para horários marcados (janelas de 2 h) antes
+  de ser cortado. Campo aberto é desejo do criador; viabilidade econômica decide a forma.
+

@@ -123,12 +123,17 @@ aquisição e corrigir antes de investir em marketing.
 |---|---|
 | Check-in GPS com prova de caminhada | spoof simples barrado |
 | Parque unificado por região (40 jogadores) | sala estável por 2 h |
+| Bioma real por parque + faixas de transição entre shards | ecótono visível na borda (04 §24.1) |
+| Soltar pet em zona segura + encontros → amizade | `park_encounter` alimenta vínculo (04 §24.2, 02 §8) |
+| Comunicação curada no parque (bolhas/gestos/frase pronta) | zero texto livre; denúncia funcional |
 | Estruturas comerciais + academia | mensalidade no ledger, inadimplência |
 | Aeroporto + viagens | débito e retorno corretos |
 | Títulos de personalidade por IA | custo < US$ 0,01/pet/mês, sem contradição |
 
 **P5 é opcional para o sucesso do jogo.** Se P4 estiver saudável e a operação do parque
-custar mais do que rende, adiar indefinidamente.
+custar mais do que rende, adiar indefinidamente. Critério de encolhimento (04 §24.5): se a
+instância média tiver < 8 players online ou custo/mês de salas acima do teto, o parque passa
+a janelas marcadas de 2 h antes de ser cortado.
 
 ---
 

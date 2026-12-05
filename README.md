@@ -53,6 +53,13 @@ adota uma regra única.
 > com revisão manual), **áudio/háptica** (SFX curtos, vocalização procedural por tamanho
 > do genoma, háptica leve desligável) e perguntas abertas C6–C8. Offline foi verificado:
 > já coberto em 01/08 (local-first). Acessibilidade e i18n já tinham donos (08 §8, D17).
+>
+> **Parque Nacional — regras de mundo (2026-12-05, 04 §24, 02 §8, 08 §5.6):** campo aberto
+> contínuo com shards costurados por faixas de transição; **bioma real da região** (coluna
+> `biome` + PostGIS); soltar pet só em zona segura com LIF autônomo e encontros que viram
+> amizade/reprodução; comunicação curada em escada (bolhas de sentimento → gestos → frase
+> pronta ~30/idioma), chat texto livre fora de v1–v3; segurança física (zero recompensa por
+> velocidade/distância); kill criterion de custo/população de instância.
 
 ---
 

@@ -178,7 +178,21 @@ app abre → pet corre ou ignora (depende de humor) → balão "sentiu sua falta
 
 Nada de tela de "você negligenciou". O resumo é informativo e o pet expressa o resto.
 
-### 5.6 Morte
+### 5.6 Parque Nacional (Fase 5 — rascunho de fluxo, regras em 04 §24)
+
+```text
+mapa do parque (bioma real da região) → check-in (3 provas, 05 §6) → porta do parque
+→ campo aberto com outros pets/jogadores → "soltar" habilitado só na zona segura
+→ pet explora sozinho; bolhas de sentimento dos outros pets visíveis
+→ encontro rende "relato": "Seu X brincou com o Y de alguém por 12 min"
+→ sair: pet volta pro colo/casa; nunca punição por desconexão
+```
+
+- Sem chat livre: aceno, petisco e frase pronta (~30/idioma). Nada de texto digitado no parque.
+- Sem recompensa por andar rápido/distância — notificação suave de atenção ao mundo real.
+- Quem nega GPS ou está longe vê o "eco do parque" (versão assíncrona: o que aconteceu lá).
+
+### 5.7 Morte
 
 ```text
 aviso (push) → app abre → cena curta de despedida → memorial

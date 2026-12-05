@@ -632,6 +632,36 @@ create table memorial (
   traits     jsonb,
   created_at timestamptz not null default now()
 );
+
+-- Parque Nacional (registro + encontros; salas em tempo real vivem no Colyseus, não aqui)
+create table park (
+  id         uuid primary key,
+  name       text not null,
+  biome      text not null,               -- cerrado|mata_atlantica|caatinga|pantanal|amazonia|pampa|restinga...
+  polygon    geometry not null,           -- PostGIS: área do parque
+  cell       text not null,               -- geohash-5 da sede (05 §6: nunca a trilha)
+  shard_id   text not null                -- instância responsável (01 §9.5)
+);
+
+create table park_visit (
+  id         uuid primary key,
+  user_id    uuid not null references app_user(id) on delete cascade,
+  park_id    uuid not null references park(id),
+  checked_in timestamptz not null,        -- após as 3 provas de 05 §6
+  checked_out timestamptz,
+  expires_at timestamptz not null         -- retenção 30 dias (05 tabela LGPD)
+);
+
+create table park_encounter (
+  id          uuid primary key,
+  park_id     uuid not null references park(id),
+  pet_a       uuid not null references pet(id),
+  pet_b       uuid not null references pet(id),
+  minutes     int not null check (minutes between 1 and 240),
+  familiarity int not null,               -- delta aplicado à amizade (04 §24.2)
+  occurred_at timestamptz not null default now(),
+  unique (park_id, pet_a, pet_b, occurred_at)  -- dedupe por janela de encontro
+);
 ```
 
 ---

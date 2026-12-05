@@ -152,7 +152,9 @@ a trilha. Check-ins expiram em 30 dias.
 - Nomes de pet: 1–24 caracteres, filtro de profanidade pt/en/es, sem links, sem e-mails.
 - Títulos de personalidade gerados por IA: template + validação contra fact sheet (03 §5);
   nada de opinião política/religiosa.
-- Sem chat livre no v1. Reações pré-definidas em visitas (5 emojis).
+- Sem chat livre no v1. Reações pré-definidas em visitas (5 emojis). No parque (fase 5), a
+  escada de expressão é bolhas de sentimento → gestos → frase pronta (~30/idioma, curadas);
+  texto digitado continua proibido até haver pipeline de moderação real (04 §24.3).
 - Denúncia de nome/casa → fila de moderação; SLA 48 h; histórico em `admin_audit`.
 
 ---
