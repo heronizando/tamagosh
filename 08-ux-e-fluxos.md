@@ -1,0 +1,201 @@
+# 08 — UX, Telas e Fluxos
+
+**Relação com o `hud.md`:** aquele documento define **medidas** (canvas 1280×720, moldura,
+top strip de 96 u, visor, drawers). Este define **jornada, hierarquia e estados**. Onde
+houver conflito de número, vale o `hud.md`; onde houver conflito de fluxo, vale este.
+
+---
+
+## 1. Princípios
+
+1. **O pet nunca sai da tela.** Cuidar é tocar no bicho, não navegar em menu.
+2. **Dois toques para o essencial:** carinho, comida, dormir. O resto é opcional.
+3. **Nada de tela vermelha de culpa.** Fome e tristeza são expressas pelo pet, não por alerta.
+4. **Uma mão, em pé, no ônibus.** Ações principais na metade inferior; nada de precisão.
+5. **O jogo funciona sem permissão.** Sensor negado = canal desligado, não bloqueio.
+
+---
+
+## 2. Anatomia (herdada do `hud.md`)
+
+```text
++--------------------------------------------------------------+
+| TOP STRIP (96 u)   nome · estágio · humor · moedas · ajustes  |
++--------------------------------------------------------------+
+|                                                              |
+|                    VISOR DO MUNDO (câmera)                   |
+|              pet, casa, partículas, balão de humor           |
+|                                                              |
++--------------------------------------------------------------+
+| BOTTOM BAR  [Carinho] [Comida] [Brincar] [Dormir] [Casa] ... |
++--------------------------------------------------------------+
+```
+
+- **Top strip:** informação, nunca ação destrutiva. Toque no nome abre o perfil.
+- **Visor:** ocupa o centro; HUD não invade a área de caminhada (erro do protótipo atual).
+- **Bottom bar:** 4–6 ações contextuais; muda com o estado (dormindo → "acordar").
+- **Drawers:** freezer, dieta e casa sobem da base e fecham com um toque fora.
+- **Safe area:** notch/cutout respeitados; nunca colocar botão sob o gesto do sistema.
+
+---
+
+## 3. Mapa de telas
+
+| Tela | Acesso | Conteúdo | Princípio |
+|---|---|---|---|
+| **Pet (home)** | app abre | pet, humor, ações | 90% do tempo aqui |
+| **Perfil** | toque no nome | estágio, 3 camadas, eixos, genealogia, memorial | leitura, sem edição |
+| **Casa / Editar** | botão Casa | grade, móveis, troca de tema | modo explícito, com "concluir" |
+| **Alimentar** | botão Comida | freezer (7), catálogo, câmera | 3 abas, sem scroll infinito |
+| **Dieta** | perfil | pontos por categoria, físico | transparência |
+| **Social** (P4) | top strip | amigos, visitas, ovos | assíncrono |
+| **Loja** | top strip | cosméticos, casas, QoL | preço sempre visível |
+| **Ajustes** | top strip | som, idioma, sensores, privacidade, conta | LGPD de 1 toque |
+| **Memorial** | perfil | pet falecido, histórico | sem CTA de compra |
+
+Sem tab bar de 5 ícones: o jogo é uma tela só com drawers. Menos menu, mais bicho.
+
+---
+
+## 4. Onboarding (primeiros 5 minutos)
+
+| Passo | Tempo | O que acontece |
+|---|---|---|
+| 1 | 0–20 s | ovo choca; o jogador escolhe o nome (sugestão pronta) |
+| 2 | 20–60 s | tutorial *in-place*: "toque no pet" → carinho → humor muda |
+| 3 | 1–2 min | primeira fome: freezer já tem 3 comidas; "arraste para a boca" |
+| 4 | 2–3 min | casa: cama e freezer já posicionados; breve "editar" opcional |
+| 5 | 3–5 min | permissões *just-in-time*: luz (para dormir), passos (após primeira caminhada) |
+| 6 | 5 min | missão diária aparece; notificação de retorno agendada |
+
+- **Sem cadastro** para começar (guest). Conta só quando quiser backup/trocar de aparelho.
+- **Sem tela de consentimento em massa**: cada sensor é pedido quando faz sentido, com
+  explicação de uma linha; recusar não bloqueia.
+- **Sem cutscene longa**: no máximo 3s de choca + 1 diálogo.
+
+---
+
+## 5. Fluxos-chave
+
+### 5.1 Alimentar pelo freezer
+
+```text
+[Comida] → drawer com 7 slots → toque no item → prévia (categoria, digestão)
+        → "Dar" → animação de comer → barra de digestão no topo
+```
+
+### 5.2 Alimentar por foto
+
+```text
+[Comida] → aba Câmera → permissão (1ª vez) → foto → classificação on-device (~100 ms)
+        → resultado: "Peixe grelhado (87%)" [Aceitar] [Trocar rótulo] [Cancelar]
+        → guardar no freezer ou dar na hora
+```
+
+- Se a confiança < 60%: "Comida misteriosa" (cômico, sem bônus).
+- A foto não é enviada; aviso curto: "a imagem fica no seu aparelho".
+- Limite diário visível ("3 de 5 fotos hoje") — sem frustração surpresa.
+
+### 5.3 Editar a casa
+
+```text
+[Casa] → "Editar" → grade aparece → escolher móvel → arrastar → encaixe magnético
+       → conflito em vermelho (sobreposição, porta bloqueada, cama > limite)
+       → "Concluir" → validação → salvar (layout_version++)
+```
+
+- Undo de 5 passos; "cancelar" restaura o layout anterior.
+- Item novo comprado entra no inventário da casa, não direto no chão.
+- Visitante vê o layout, não edita.
+
+### 5.4 Voltar depois de dias
+
+```text
+app abre → pet corre ou ignora (depende de humor) → balão "sentiu sua falta"
+        → resumo: "3 dias fora · fome 42 · saúde 88 · amizade −3"
+        → sugestões: dar comida, brincar, ver freezer
+```
+
+Nada de tela de "você negligenciou". O resumo é informativo e o pet expressa o resto.
+
+### 5.5 Morte
+
+```text
+aviso (push) → app abre → cena curta de despedida → memorial
+             → opções: "plantar uma árvore" (cosmético grátis) · "ver linhagem" · "continuar"
+```
+
+- Sem "reviver por 99 moedas".
+- Sem contagem regressiva.
+- O memorial é permanente e exportável no JSON da conta.
+
+---
+
+## 6. Estados vazios e erros
+
+| Estado | Mensagem | Ação |
+|---|---|---|
+| Sem sensor | "Este aparelho não tem barômetro" | canal desligado, resto funciona |
+| Permissão negada | "Sem localização, o parque fica indisponível" | link para ajustes |
+| Offline | "Modo caseiro: o pet continua com você" | nada bloqueia |
+| Freezer cheio | "O freezer está cheio (7/7)" | vender/descartar/comer |
+| Sem cama | "Uma cama por pet" | comprar cama/casa |
+| Ovo pronto sem vaga | "O ovo está esperando uma cama" | comprar/liberar; nunca morre |
+| Servidor fora | "Sincronizando quando possível" | jogo local segue |
+
+---
+
+## 7. Notificações
+
+| Tipo | Quando | Limite |
+|---|---|---|
+| Saudade | 24 h sem abrir | 1/dia |
+| Fome | fome < 30 | 1/dia |
+| Crítico | saúde < 40 | 1/dia (prioridade) |
+| Ovo pronto | choca | 1 por evento |
+| Missão diária | horário escolhido | 1/dia |
+| Evento sazonal | início | 1/semana |
+
+- **Máximo 2/dia**, silêncio 22h–8h (configurável).
+- Copy afetuosa, sem chantagem ("sentindo sua falta", não "seu pet vai morrer").
+- Push só para o que o jogador **não** pode ver offline; o resto é local.
+
+---
+
+## 8. Acessibilidade
+
+- Toque mínimo **48 dp**; alvos nunca colados.
+- Texto escalável 100–150% sem quebrar layout; fonte com bom contraste.
+- Modo daltônico (3 paletas) + formas além de cor nos estados.
+- "Reduzir movimento" (sem shake/partículas pesadas) e legendas para sons.
+- Jogo inteiro com uma mão: ações na metade inferior; sem gestos de pinça obrigatórios.
+- Sem timers em decisões; sem reflexo rápido.
+- Leitor de tela: labels em todos os botões (uGUI + Accessibility plugin).
+
+---
+
+## 9. Ética de monetização na UI
+
+| Permitido | Proibido |
+|---|---|
+| Preço claro antes do toque | moeda premium com valor ambíguo |
+| Cosméticos e casas | loot box de raridade |
+| "Passe" com conteúdo cosmético | energia/tempo de espera pago |
+| Freezer maior, automação | "reviver" pet |
+| Anúncio opcional por moeda | anúncio entre o carinho e o pet |
+
+Regra de ouro: **nada que o jogador precise para não perder o pet pode ser comprado**.
+
+---
+
+## 10. Métricas de UX
+
+| Métrica | Meta |
+|---|---|
+| Tempo até o primeiro carinho | < 30 s |
+| Conclusão do onboarding (5 min) | > 85% |
+| Sessão média | 4–8 min |
+| Toques por sessão | 15–40 (não 200) |
+| Abertura de notificação | > 12% |
+| Erros de layout de casa | < 2% das edições |
+| Reclamações de "não entendi" no suporte | < 3% dos usuários |

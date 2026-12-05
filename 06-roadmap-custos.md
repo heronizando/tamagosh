@@ -1,0 +1,287 @@
+# 06 — Roadmap, Produção e Custos
+
+**Premissa:** **1 pessoa**, 20–25 h/semana, com o protótipo atual como ponto de partida.
+Números de custo são estimativas de dez/2026 (câmbio de referência **R$ 5,50/US$**) e devem
+ser reconferidos antes de virarem orçamento.
+
+---
+
+## 1. Realidade do escopo
+
+O GDD completo (cérebro + sensores + clima + ciclo de vida + alimentação + casas + genética +
+reprodução + parques + economia P2P + IA de visão + IA de personalidade) é um jogo de
+**~3 pessoas-ano**. Uma pessoa entregaria em 3–4 anos — tempo suficiente para o mercado, a
+tecnologia e a motivação mudarem.
+
+A estratégia não é cortar a visão: é **fatiar em versões jogáveis**, cada uma vendável e
+testável:
+
+| Versão | Conteúdo | Tempo |
+|---|---|---|
+| **0.1** (interna) | 1 pet, cérebro, sensores, fome/sono, casa, save local | 10 semanas |
+| **0.5** (beta) | idade, digestão, morte, freezer, backend, notificações | +12 semanas |
+| **1.0** (soft launch) | conteúdo, cosméticos, loja, LGPD, polish | +8 semanas |
+| **1.1** | amizade, visitas, reprodução, ovos, genealogia | +16 semanas |
+| **2.0** | parques, GPS, academias, aeroporto, títulos por IA | +24 semanas |
+
+Total até 2.0: **~70 semanas (~16 meses)**, com 20% de folga → **~19 meses**.
+
+---
+
+## 2. Capacidade e gargalos
+
+| Recurso | Situação | Consequência |
+|---|---|---|
+| Programação | 1 dev (C#/Unity; TypeScript a aprender ou já conhecido) | backend simples, sem microserviços |
+| Arte | tilesets comprados + DNA procedural existente | pouco trabalho de pixel art manual |
+| Áudio | pacote comprado | 1 dia de integração |
+| Design | o próprio dev | simulador de balanceamento é obrigatório |
+| Suporte | o próprio dev | sem chat; FAQ + Discord |
+| Marketing | orgânico (TikTok/YouTube/Reddit) | orçamento ~R$ 0–500/mês |
+
+**Gargalo real:** conteúdo e balanceamento, não código. O código do cérebro é a parte fácil.
+
+---
+
+## 3. Fases, entregas e critérios de aceite
+
+### P0 — Fundação (2 semanas)
+
+| Entrega | Aceite |
+|---|---|
+| Repo limpo (Unity + backend), `.gitignore`, LFS para arte | clone + build em 1 comando |
+| Bundle id próprio, paisagem travada, `1280×720` match 1 | build no aparelho sem UI cortada |
+| CI (GameCI) + Sentry + PostHog + feature flags | build verde e erro de teste no Sentry |
+| Formato de save (SQLite + `.bin`) | save sobrevive a kill/restart |
+| Catálogo de conteúdo v0 (10 comidas, 5 móveis) | JSON validado por schema |
+
+### P1 — Vertical slice (6–8 semanas)
+
+Escopo: **1 pet, 1 casa de 2 cômodos, 4 sensores, cérebro 470, fome/sono/brincar, freezer,
+save local. Sem backend, sem morte, sem reprodução.**
+
+| Entrega | Aceite |
+|---|---|
+| Brain 470 determinístico + snapshot local | teste de determinismo passa |
+| Sensores com opt-in e degradação | desligar sensor não quebra nada |
+| Casa com grade 1×1 e 2×2, cama/freezer | editar, salvar, reabrir idêntico |
+| Loop de fome/energia/estresse | 30 min de jogo sem tocar = pet reclama, não morre |
+| 60 fps no Moto G 2022 | profiler < 16 ms, sem GC por frame |
+
+**Gate G1:** se o pet não parecer "vivo" em 5 min de teste com 3 pessoas, **parar e ajustar o
+cérebro antes de seguir** (não adicionar features).
+
+### P2 — Beta fechado (10–12 semanas)
+
+| Entrega | Aceite |
+|---|---|
+| Backend v1: auth guest/OTP, state, actions, brain sync, ledger-lite | 20 testadores jogando 2 semanas |
+| Idade, digestão real, ausência, morte, memorial | simulação de 90 dias bate as metas (04 §15) |
+| Notificações locais + push | aviso chega com app fechado |
+| 20 comidas, 10 móveis, 3 casas | conteúdo sem placeholder |
+| Anti-cheat básico (03 §7) | tentativa de snapshot adulterado é clampada |
+
+**Gate G2:** crash-free ≥ 99%, D7 do beta ≥ 25%, nenhuma duplicação de moeda/ovo em 2
+semanas. Se falhar, não lançar.
+
+### P3 — Soft launch BR (8 semanas)
+
+| Entrega | Aceite |
+|---|---|
+| Loja: ícone, screenshots, vídeo 30 s, ficha PT/EN | revisão aprovada |
+| Cosméticos (10), 30 comidas, 20 móveis, 5 casas | compra sandbox OK |
+| LGPD completo (05 §12) | checklist 100% |
+| Tutoriais, onboarding < 90 s | 80% dos testadores entendem sem ajuda |
+| Suporte (FAQ + Discord + e-mail) | resposta < 48 h |
+| Analytics de funil + economia | painel diário |
+
+**Gate G3 (kill criteria):** após 4 semanas e ≥ 1.000 instalações: **D1 < 30%** ou
+**D7 < 10%** ou **crash-free < 98%** ou **> 5% das avaliações reclamam de morte** → pausar
+aquisição e corrigir antes de investir em marketing.
+
+### P4 — Social e genética (14–16 semanas)
+
+| Entrega | Aceite |
+|---|---|
+| Amizade dono↔pet e pet↔pet | 3 eixos visíveis, decaimento testado |
+| Visitas assíncronas entre casas | visitante não escreve no dono |
+| Reprodução condicional + cortejo | 0,3–0,6 ovo/pet/semana no simulador |
+| Ovos, raridade, genealogia | distribuição de raridade dentro de ±10% |
+| Incubadora própria + aluguel com escrow | ovo nunca muda de dono |
+| Memoriais e heirloom | linhagem persistente |
+
+### P5 — Mundo real (20–24 semanas)
+
+| Entrega | Aceite |
+|---|---|
+| Check-in GPS com prova de caminhada | spoof simples barrado |
+| Parque unificado por região (40 jogadores) | sala estável por 2 h |
+| Estruturas comerciais + academia | mensalidade no ledger, inadimplência |
+| Aeroporto + viagens | débito e retorno corretos |
+| Títulos de personalidade por IA | custo < US$ 0,01/pet/mês, sem contradição |
+
+**P5 é opcional para o sucesso do jogo.** Se P4 estiver saudável e a operação do parque
+custar mais do que rende, adiar indefinidamente.
+
+---
+
+## 4. Cronograma (semanas)
+
+```text
+Semana   1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22
+P0       ██ ██
+P1             ██ ██ ██ ██ ██ ██ ██ ██
+P2                                     ██ ██ ██ ██ ██ ██ ██ ██ ██ ██ ██ ██
+P3                                                                        ██ ...
+```
+
+| Bloco | Semanas | Horas (25 h/sem) |
+|---|---|---|
+| P0 | 2 | 50 |
+| P1 | 8 | 200 |
+| P2 | 12 | 300 |
+| P3 | 8 | 200 |
+| P4 | 16 | 400 |
+| P5 | 24 | 600 |
+| **Total até 1.0** | **30** | **750** |
+| **Total até 2.0** | **70** | **1.750** |
+
+Com folga de 20%: **~2.100 h** até 2.0. Em 25 h/semana, **~19 meses**.
+
+---
+
+## 5. Custos
+
+### 5.1 Fixos iniciais
+
+| Item | Valor | Quando |
+|---|---|---|
+| Play Console | **US$ 25** (uma vez) | P3 |
+| Domínio `.com` / `.com.br` | R$ 40–60/ano | P0 |
+| Tilesets (Sprout Lands, Serene Village) | R$ 150–500 | P1 |
+| Pacote de áudio | R$ 100–300 | P3 |
+| Fonte licenciada (se pixel font) | R$ 0–200 | P3 |
+| Revisão jurídica LGPD/termos | R$ 800–2.500 | P3 |
+| Contador (MEI/Simples) | R$ 100–200/mês | P3 |
+| **Total inicial** | **R$ 1.500–4.000** | |
+
+### 5.2 Mensal por estágio
+
+| Estágio | Infra | Ferramentas | Marketing | Total |
+|---|---|---|---|---|
+| Dev/beta (P0–P2) | R$ 80–160 (VPS SP + R2 + backup) | R$ 0 (free tiers) | R$ 0 | **R$ 80–160** |
+| Soft launch 1–5k DAU | R$ 250–450 | R$ 100 (Sentry/PostHog pagos se passar do free) | R$ 300 | **R$ 650–850** |
+| 10k DAU | US$ 150–400 (~R$ 800–2.200) | R$ 200 | R$ 1.000 | **R$ 2.000–3.400** |
+| 50k DAU | US$ 600–1.200 (~R$ 3.300–6.600) | R$ 400 | R$ 3.000 | **R$ 6.700–10.000** |
+
+### 5.3 Custos por unidade (para não explodir)
+
+| Item | Custo unitário | Volume típico | Observação |
+|---|---|---|---|
+| Snapshot neural | ~0,02 MB | 20/dia/pet | retenção 30 d |
+| Chamada de API | ~0,1 ms de CPU | 200/dia/jogador | 10k DAU ≈ 23 req/s |
+| Clima (cache) | 1 chamada/célula/3 h | ~50 células BR | desprezível |
+| Visão on-device | **R$ 0** | ilimitado | ML Kit/TFLite |
+| Visão em nuvem (fallback) | US$ 0,001–0,003/foto | < 5% das fotos | cap 20/mês/usuário |
+| IA de personalidade | US$ 0,002/pet/mês | 1 título/semana | cache 7 d |
+| E-mail OTP | US$ 0,0004 | 1/login | provedor transacional |
+| Storage de assets | R$ 0,10/GB/mês | 2 GB | CDN incluso |
+
+### 5.4 Receita e break-even
+
+Cenário conservador: **2% de conversão**, **ARPPU R$ 25/mês** (cosméticos/casas), loja com
+15% de taxa.
+
+```text
+receita líquida/DAU ≈ 0,02 × 25 × 0,85 / 30 ≈ R$ 0,014/dia
+10.000 DAU → ~R$ 140/dia → ~R$ 4.200/mês
+infra 10k DAU → ~R$ 2.000–3.400/mês
+break-even operacional:
+  infra Fase A (VPS, R$ 650–850/mês)  → ~2.000–2.500 DAU
+  infra gerenciada (R$ 2.000–3.400/mês) → ~6.000–8.000 DAU
+```
+
+Se a conversão for 1% e ARPPU R$ 15, break-even sobe para ~20k DAU — inviável para solo.
+**Conclusão:** o jogo precisa de aquisição orgânica barata (TikTok do pet "vivo") ou o
+modelo não fecha. O plano B é vender o jogo como **premium** (R$ 19,90 uma vez) em vez de
+free-to-play; teste A/B no soft launch.
+
+---
+
+## 6. Ferramentas
+
+| Função | Ferramenta | Custo |
+|---|---|---|
+| Build Android | GameCI (GitHub Actions) | free (2.000 min/mês) |
+| Crash/erro | Sentry | free até 5k erros/mês |
+| Produto | PostHog | free 1M eventos |
+| IAP | Google Play Billing + RevenueCat | free até US$ 2,5k/mês |
+| Localização | Localazy | free/€ 20 |
+| Backend | Fastify + Drizzle + pg-boss | open source |
+| Infra | Docker Compose + Caddy (P0–P2) | incluso no VPS |
+| Design/UI | Figma free + Aseprite (R$ 100) | ~R$ 100 |
+| Áudio | Audacity + pacote | ~R$ 200 |
+| Suporte | Discord + FAQ estático | free |
+| E-mail | Resend/Postmark | ~US$ 0–10 |
+
+---
+
+## 7. Pipeline de arte e conteúdo
+
+1. **Tilesets comprados** (16×16) definem a paleta; o DNA modular do protótipo já monta o pet
+   em 4 direções a partir de JSON.
+2. **Pet**: 4 arquétipos × 3 estágios (filhote/jovem/adulto/sênior visual) × animações
+   (idle, andar, dormir, comer, brincar) ≈ 240 frames — dá para gerar por código + retoques.
+3. **Casa**: 20 móveis em 3 temas; cada móvel é um PNG + metadata (tamanho, tags, comfort).
+4. **Conteúdo**: tudo em JSON (`foods.json`, `items.json`, `houses.json`) com `content_version`;
+   publicar = subir versão, cliente baixa manifesto.
+5. **QA de arte**: checklist de recorte, pivô, escala 16 px, sombra, ordem de camada.
+
+**Regra:** nenhum asset entra no build sem `id` estável e metadados — senão vira dívida.
+
+---
+
+## 8. Riscos
+
+| # | Risco | Prob. | Impacto | Mitigação | Gatilho |
+|---|---|---|---|---|---|
+| R1 | Escopo estoura | Alta | Alto | fases + kill criteria | P2 atrasar > 4 semanas |
+| R2 | Morte afasta jogadores | Média | Alto | avisos, sitter, memorial, herdeiro | > 5% das reviews |
+| R3 | Anti-cheat furado | Média | Alto | cérebro sem poder econômico | duplicação detectada |
+| R4 | Custo de IA/API | Baixa | Médio | on-device, cache, caps | custo/DAU > R$ 0,20 |
+| R5 | Solo burnout | Alta | Alto | 1 semana off a cada 8; escopo menor | 2 semanas sem commit |
+| R6 | Arte insuficiente | Média | Médio | comprar packs; contratar 40 h | 20 móveis sem variedade |
+| R7 | Android fragmentado | Média | Médio | matriz de 6 aparelhos | crash > 1% em um modelo |
+| R8 | LGPD/menores | Baixa | Alto | 13+, sem ads, revisão jurídica | antes do soft launch |
+| R9 | Retenção baixa | Alta | Alto | loop 4–8 min, notificações | D7 < 10% |
+| R10 | Concorrência (Tamagotchi/Peridot) | Média | Médio | diferencial = cérebro + mundo real | monitorar loja |
+
+---
+
+## 9. O que **não** fazer
+
+- Microserviços, Kubernetes, Kafka, GraphQL antes de 50k DAU.
+- Chat livre, UGC aberto, moderação em tempo real no v1.
+- iOS antes de o Android pagar as contas.
+- Parque/GPS antes de retenção provada.
+- IA generativa para personalidade antes de a personalidade determinística funcionar.
+- Loja com loot box, energia paga ou "revive".
+- Multiplayer em tempo real antes de P5.
+
+---
+
+## 10. Próximos 14 dias (P0)
+
+| Dia | Tarefa |
+|---|---|
+| 1 | Congelar D1–D20; criar issues por fase; escolher nome/bundle id |
+| 2 | Travar paisagem; canvas 1280×720 match 1; safe area; testar 3 aparelhos |
+| 3 | GameCI: build AAB assinado + Sentry + PostHog |
+| 4 | `SaveService` (SQLite + migração) e formato `.bin` com CRC |
+| 5 | Port do brain para 470 neurônios + teste de determinismo |
+| 6–7 | 10 comidas + 5 móveis em JSON com schema validado |
+| 8 | Simulador de balanceamento (headless) rodando 10k pets |
+| 9–10 | Loop de fome/energia/estresse integrado ao brain |
+| 11–12 | Casa: grade 2×2, rotação, validação de sobreposição |
+| 13 | Build interno 0.1 + sessão de teste com 3 pessoas |
+| 14 | Retrospectiva: manter, cortar ou reordenar P1 |

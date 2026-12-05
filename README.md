@@ -1,2 +1,171 @@
-# tamagosh
-new tamagosh game
+# Dossiê Técnico — Tamagosh
+
+**Versão:** 1.0 · **Data:** 2026-12-04 · **Escopo:** projeto completo, execução solo
+**Fontes:** `GDD_TAMAGOSH.md`, `hud.md` e leitura do protótipo Unity em
+`D:\Projetos\ANDROID\tamagosh\TamagoshUnity` (código + cena + `ProjectSettings`).
+
+Este documento fecha as decisões que o GDD deixou em aberto (§12) e transforma a visão em
+um plano construível. Onde o GDD e o `hud.md` divergem, o dossiê aponta a divergência e
+adota uma regra única.
+
+> A auditoria do protótipo Unity existente — como ele foi feito, o que funciona, o que
+> quebra e o que corrigir primeiro — está em
+> [`09-analise-tecnica-do-prototipo.md`](09-analise-tecnica-do-prototipo.md). A variedade
+> visual atual e o gerador procedural validado estão em
+> [`10-variedade-visual.md`](10-variedade-visual.md) e
+> [`11-gerador-procedural.md`](11-gerador-procedural.md).
+
+---
+
+## 1. Sumário executivo
+
+O Tamagosh é viável **desde que a Fase 1 não dependa de servidor em tempo real**. A parte
+cara do GDD não é o cérebro neural (que roda em ~1 ms por pet no celular), é o
+**ecossistema social/mundo real**: parques, instâncias, economia P2P, moderação e suporte.
+Por isso o projeto é organizado em duas verdades:
+
+1. **O pet é local.** Sensores, LIF, humor e personalidade rodam no aparelho, sem rede.
+   O jogador abre o app e o bicho responde em menos de 1,5 s, mesmo no avião.
+2. **A progressão é do servidor.** Idade, fome acumulada, digestão, saúde, morte, moedas,
+   ovos e raridade são calculados por **timestamps** no backend. O cliente nunca é a
+   autoridade sobre nada que possa ser comprado, perdido ou vendido.
+
+Com esse recorte, a Fase 1 cabe em **~5 meses de trabalho solo** (20–25 h/semana) partindo
+do protótipo atual, e o GDD inteiro vira um plano de **18–24 meses**, não um pré-requisito
+para lançar.
+
+### O que já existe (medido, não estimado)
+
+| Área | Estado no protótipo |
+|---|---|
+| Engine | Unity **6000.3.29f1**, URP 2D, Input System, Cinemachine, AI Navigation, Splines, TextMeshPro |
+| Cena | `Assets/Scenes/TamagoshPreview.unity`, câmera ortográfica em `size = 8`; `hud.md` §4.3 recomenda 8 (o GDD ainda fala em 18 — ver §1.3) |
+| Cérebro | `TamagoshBrain.cs`: **12 canais sensoriais**, 7 populações interneurônios × 12 neurônios, 6 populações motoras × 10, passo LIF de 50 ms, `tau_m = 80 ms`, pesos plásticos 13×7 |
+| Sensores | Acelerômetro, giroscópio, barômetro, luz, bússola e bateria via Input System, com detecção de disponibilidade e liga/desliga individual |
+| Casa | 2 cômodos em grade **1×1**, `maxBeds = 2`, itens Cama/Freezer/Academia/Computador/Incubadora, limites de caminhada em retângulos fixos no código |
+| Genética | `CreatureDNA` com 4 presets + gerador procedural — **apenas visual** (sem herança, sem raridade jogável) |
+| HUD | Construída em código (uGUI), `1080×1920`, `matchWidthOrHeight = 0.5`, orientação automática, zoom de câmera clampeado em 2–8 |
+| Persistência | Nenhuma. Estado vive em memória e reseta ao fechar |
+| Backend | Nenhum. Sem auth, sync, ledger, telemetria ou loja |
+| Android | `minSdk 25`, `targetSdk` automático, bundle id de template (`com.UnityTechnologies...`), build Windows em `BuildWindows/Tamagosh.exe` |
+
+### Lacunas por seção do GDD
+
+| GDD | O que falta |
+|---|---|
+| §2 cérebro 470 neurônios / 15.939 sinapses | Port completo do Pestinha, determinismo por seed, save/load de pesos, neuromoduladores explícitos |
+| §2.4 personalidades | 4 eixos contínuos, arquétipos por centróide, títulos gerados com guarda-corpo factual |
+| §3 sensores | Passos, GPS, proximidade e permissões Android; agregação e opt-in persistido; ciclo de vida em background |
+| §3.2 clima | API + cache por célula geográfica + efeito no LIF |
+| §4 ciclo de vida | Estágios por timestamp, envelhecimento, ausência, morte, memorial |
+| §5 alimentação | Catálogo em banco, digestão real, foto com IA on-device, freezer persistente de 7 slots |
+| §6 casa | Grade multi-tile (`2×1`, `2×2`), rotação, validação de layout no servidor, layout JSON |
+| §7 amizade/genética | 3 eixos de amizade, interação automática, reprodução condicional, ovos, genealogia, raridade |
+| §8 mundo real | GPS, parque unificado, aeroporto, academias com mensalidade, ledger |
+| §9 segurança | Tudo |
+
+### 1.1 Stack recomendada (decisão)
+
+| Camada | Escolha | Por quê |
+|---|---|---|
+| Cliente | **Unity 6.3 LTS + URP 2D + IL2CPP ARM64** | Já é o protótipo; um único código para Android hoje e iOS depois |
+| Persistência local | **SQLite** (`sqlite-net-pcl`) + arquivos binários para o cérebro | Consultas por pet/dia, migração versionada, funciona offline |
+| Backend | **TypeScript**: Fastify + Drizzle ORM + `pg-boss` + Zod, monólito modular | Um idioma, tipagem fim-a-fim, ecossistema de WebSocket maduro, contratação fácil |
+| Banco | **PostgreSQL 16** | Transações ACID para o ledger, `jsonb` para layouts, CTE recursiva para genealogia |
+| Cache/fila | **Redis 7** (sessões, rate limit, filas leves) | Barato e resolve 90% dos casos antes de precisar de Kafka |
+| Arquivos | **S3-compatível (Cloudflare R2 ou MinIO na Fase A)** | Snapshots neurais, exports LGPD, assets |
+| Hospedagem A (0–3k DAU) | **1 VPS em São Paulo** (Magalu Cloud/Hostinger) via Docker Compose + Caddy | Latência BR, custo ~R$ 80/mês, zero vendor lock-in |
+| Hospedagem B (>5k DAU) | **Fly.io `gru` + Neon/Supabase + Upstash** | Escala horizontal, backup gerenciado, sem operar Postgres |
+| Observabilidade | Sentry (app + API), OpenTelemetry, PostHog | Erros, traces e funil no mesmo lugar |
+
+> **Alternativa descartada:** .NET 8 + EF Core no servidor. Reaproveitaria o C#, mas o custo
+> de hospedagem é maior, o ecossistema de WebSocket para jogos é menor e não há ganho real
+> de compartilhamento de tipos com o Unity (o cérebro fica no cliente de qualquer forma).
+
+### 1.2 Decisões fechadas (GDD §12 + o que faltava)
+
+| # | Tema | Decisão |
+|---|---|---|
+| D1 | Plataforma | **Android primeiro**; iOS só depois de retenção D7 ≥ 25% e receita que pague o port |
+| D2 | Orientação/tela | **Paisagem travada**, canvas `1280×720`, `matchWidthOrHeight = 1` (conforme `hud.md`) |
+| D3 | Câmera | Presets **Close 2 / View 4 / Edit 6 / Wide 8**; o `18` do GDD está obsoleto para a arte atual |
+| D4 | Cérebro | **Local, 20 Hz, determinístico por seed do genoma**; topologia Pestinha adaptada (470 neurônios) |
+| D5 | Sync neural | **Snapshot protobuf delta a cada 3 min** em foreground e ao pausar; servidor valida limites |
+| D6 | Tempo | **Servidor autoritativo** com `lease` de 30 min para jogo offline; ações offline limitadas a 72 h |
+| D7 | Save | **SQLite local + Postgres remoto**; o servidor guarda o estado canônico e o último snapshot válido |
+| D8 | Economia | **Ledger de dupla entrada**, moeda inteira, `idempotency_key` em toda transação; **sem troca de itens entre jogadores no v1.0** |
+| D9 | Morte | **Só por negligência** (nunca por calendário); sênior é terminal mas indefinido, com "Passagem" opcional |
+| D10 | Visão | **100% on-device no v1** (ML Kit/TFLite); nuvem só para reclassificação opt-in, limitada |
+| D11 | Clima | **Cache por célula geohash-5, TTL 3 h**, Open-Meteo (conferir licença comercial) |
+| D12 | Widget | **Fora do v1**; notificações locais agendadas + push para avisos de ausência |
+| D13 | Social | **Fase 2** (amizade, visitas assíncronas, reprodução); parque em tempo real só na Fase 3 |
+| D14 | Monetização | **Cosméticos, casas e QoL**; sem venda de raridade, moeda forte ou vantagem competitiva |
+| D15 | Nome | "Tamagosh" permanece como *working title*; verificar marca/domínio antes do soft launch |
+| D16 | Idade mínima | **13+** com *age gate*; abaixo disso bloqueado (LGPD art. 14 simplificada) |
+| D17 | Idiomas | pt-BR no lançamento; en/es por arquivo de localização desde o início |
+| D18 | Multi-dispositivo | **1 sessão ativa por conta**; troca de aparelho exige confirmação por e-mail |
+| D19 | Anti-cheat | **Play Integrity + validação de snapshots + autoridade de tempo**; sem ofuscação pesada |
+| D20 | Escopo do v1.0 | Fases 1–2 do GDD (solo + social assíncrono) **sem parques/GPS**; parque é v1.1 |
+
+### 1.3 Divergências encontradas nos documentos
+
+| Ponto | GDD | `hud.md` / código | Regra adotada |
+|---|---|---|---|
+| Câmera | padrão `18.0`, faixa `14–18` | presets 2/4/6/8; cena em 8 | **Vale o `hud.md`** (medido contra a arte 1376×768) |
+| Orientação | não fixa | recomenda paisagem travada | **Paisagem travada** |
+| Canvas | não define | `1280×720`, match 1 | **Vale o `hud.md`** (hoje o código está em 1080×1920, match 0.5) |
+| `maxBeds` | exemplo 1 ou 2 | 2 | **2 na casa inicial**, 1 no apartamento de entrada |
+| Tamanho do cérebro | 470 neurônios / 15.939 sinapses | 12 canais, 84+60 neurônios | O protótipo é **prova de conceito**; a Fase 1 porta a topologia completa |
+
+### 1.4 Fases em uma tabela
+
+| Fase | Duração (solo) | Entrega |
+|---|---|---|
+| P0 — Fundação | 2 semanas | Repo, CI, analytics, crash, save versionado, decisões deste dossiê |
+| P1 — Vertical slice | 6–8 semanas | 1 pet, cérebro 470, 4 sensores, fome/sono/brincar, freezer, casa 2 cômodos, save local |
+| P2 — Beta fechado | 10–12 semanas | Idade/digestão/morte, notificações, backend v1 (auth, estado, sync, ledger-lite), build Android, 20 testadores |
+| P3 — Soft launch BR | 8 semanas | 30 comidas, 20 itens, 5 casas, cosméticos, loja, LGPD, suporte, 500–2.000 instalações |
+| P4 — Social e genética | 3–4 meses | Amizade, visitas assíncronas, reprodução, ovos, incubadoras, escrow |
+| P5 — Mundo real | 4–6 meses | GPS, parque unificado, academias, aeroporto, títulos por IA |
+
+### 1.5 Custos em uma tabela
+
+| Estágio | Mensal (estimativa) |
+|---|---|
+| Desenvolvimento/beta (até 2k DAU) | **R$ 90–160** (VPS SP, R2, domínio, Sentry free) |
+| 10k DAU | **US$ 150–400** (PG gerenciado, Redis, 2 réplicas de API, storage, fallback de visão) |
+| 50k DAU | **US$ 600–1.200** + suporte |
+| Custo fixo inicial | **< R$ 2.000** (Play Console US$ 25, tilesets, fontes) |
+
+Break-even com cosméticos a 2% de conversão e ARPPU de R$ 25 fica em **~2.000–2.500 DAU**
+com a infra da Fase A (VPS) e **~6.000–8.000 DAU** se a infra gerenciada entrar cedo.
+
+### 1.6 Riscos que podem matar o projeto
+
+1. **Escopo** — o GDD inteiro é ~3 pessoas-ano. Mitigação: D20 e fases.
+2. **Morte por negligência** — pode gerar 1-estrela e abandono. Mitigação: escada de avisos,
+   "pet sitter", memorial e herdeiro (ver 04 §5).
+3. **Anti-cheat do cérebro** — se o snapshot virar vetor de fraude, a economia quebra.
+   Mitigação: o cérebro **não** concede moeda/raridade; só humor e comportamento (ver 03 §6).
+4. **Capacidade solo** — 18–24 meses é muito tempo sem receita. Mitigação: lançar P3.
+5. **Conteúdo** — 30 comidas e 20 itens parecem pouco; sem pipeline, o jogo morre em 3 semanas.
+
+### 1.7 Próximas ações (duas semanas)
+
+1. Congelar as decisões D1–D20 neste dossiê e abrir issues por fase.
+2. Trocar o bundle id, travar paisagem, aplicar `1280×720` + `matchWidthOrHeight = 1`.
+3. Portar `TamagoshBrain` para a topologia de 470 neurônios com seed determinístico.
+4. Criar `SaveService` (SQLite) e o formato binário do cérebro com CRC.
+5. Instrumentar Sentry + PostHog e um `FeatureFlag` local.
+6. Definir o catálogo inicial de 30 comidas em `json` versionado.
+7. Construir o simulador offline de balanceamento (04 §11) antes de calibrar números.
+8. Escrever o `PRIVACY.md` e o inventário de dados (05 §5) — LGPD não é depois.
+
+### 1.8 Perguntas que só o criador responde
+
+1. **Monetização:** qual o teto aceitável? Cosméticos + casas bastam ou precisa de passe sazonal?
+2. **Morte:** 1 estrela de avaliação por pet perdido é aceitável? Ou o pet deve virar "memorial + herdeiro" sempre?
+3. **Arte:** comprar tilesets (Sprout Lands/Serene Village) ou contratar um pixel artist? Muda o cronograma em 2 meses.
+4. **Orçamento:** há verba para freelancer de arte/backend ou é 100% solo?
+5. **Nome:** "Tamagosh" fica ou entra na lista de naming antes do soft launch?
+6. **Parque:** o parque unificado é diferencial de lançamento ou pode ser v1.1? (recomendo v1.1)

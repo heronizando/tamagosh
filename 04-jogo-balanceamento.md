@@ -1,0 +1,426 @@
+# 04 — Jogo, Loop e Balanceamento
+
+**Objetivo:** transformar a visão do GDD em números jogáveis, calibráveis e testáveis por
+uma pessoa. Todo número aqui é **ponto de partida**, não verdade: o simulador do §13 é quem
+decide. Unidade de tempo: **hora real** (sem aceleração em produção).
+
+---
+
+## 1. O loop
+
+| Escala | O jogador faz | O jogo responde |
+|---|---|---|
+| **30 s** | abre o app, vê o pet, dá carinho, alimenta | humor muda na hora; cérebro reage |
+| **10 min** | limpa/edita a casa, brinca, treina, olha o freezer | amizade, energia, físico, moedas |
+| **1 dia** | 2–3 sessões; deixa comida no freezer | digestão, sono, humor do dia |
+| **1 semana** | acompanha personalidade, amizades, reprodução | novo traço, ovo, visita |
+| **1 mês** | decide casa nova, academia, viagem | estágio de vida, linhagem, prestígio |
+
+**Sessão-alvo:** 4–8 min, 2–3×/dia. Se o jogador precisar ficar 30 min para "não matar" o
+pet, o design falhou.
+
+---
+
+## 2. Escalas e simulação
+
+| Modo | Escala | Uso |
+|---|---|---|
+| Produção | 1:1 | tudo |
+| Preview (dev) | ×60 | testar digestão/envelhecimento em minutos |
+| Ausência | resolvida por timestamp | sem simular frame a frame |
+| Parque (P5) | tempo real | servidor de salas |
+
+---
+
+## 3. Sinais vitais
+
+Quatro barras visíveis + uma oculta (saúde) que só aparece quando cai:
+
+| Vital | 0–100 | Sobe | Desce | Nota |
+|---|---|---|---|---|
+| **Fome** | saciedade | comer | 3,33/h (+50% acordado e ativo) | 100 → 0 em ~30 h |
+| **Energia** | disposição | dormir (+12/h), comer (+8) | −4/h acordado; treino −20 | |
+| **Estresse** | tensão | fome > 70 (+3/h), solidão (+2/h), barulho/queda | sono (−6/h), carinho (−8), comfort (−1/h) | |
+| **Saúde** | integridade | +2/h se fome > 50 e estresse < 50 | −4/h se fome < 20; −2/h se estresse > 80 | só visível < 70 |
+| **Amizade (dono)** | vínculo | carinho/comida/passeio | −1/dia após 3 dias sem contato | 0–100 |
+
+### 3.1 Fórmulas
+
+```text
+fome(t)   = max(0, fome0 - 3.33 * h * mod_atividade)
+energia   = clamp(energia0 + (dormindo ? 12 : -4) * h + 8*refeicoes, 0, 100)
+estresse  = clamp(estresse0 + 3*h*(fome>70) + 2*h*(sozinho) - 6*h*(dormindo) - 1*h*comfort/10, 0, 100)
+saude     = clamp(saude0 + 2*h*(fome>50 && estresse<50) - 4*h*(fome<20) - 2*h*(estresse>80), 0, 100)
+```
+
+`mod_atividade`: 1,0 dormindo; 1,5 acordado e brincando; 1,2 andando; 1,0 parado.
+Integração em segmentos de 1 h (muda de estado no máximo 1×/h) — barato e estável.
+
+### 3.2 Morte
+
+Morte **só** quando, simultaneamente:
+
+1. `saude = 0` por **≥ 12 h contínuas**; e
+2. ausência real do dono **> autonomia + 24 h** (ver §7); e
+3. nenhum "pet sitter" ativo.
+
+Sem as três, o pet entra em **coma reversível** (saúde 1) e o jogador recebe aviso. Isso
+elimina a morte por bug, por fuso ou por servidor fora.
+
+---
+
+## 4. Alimentação
+
+### 4.1 Categorias e efeitos
+
+| Categoria | Saciedade | Humor | Digestão | Ponto de dieta |
+|---|---|---|---|---|
+| Carnívoro | 35 | +8 | 8–12 h | +1 carnívoro |
+| Vegetariano | 25 | +5 | 3–6 h | +1 vegetariano |
+| Onívoro (misto) | 30 | +6 | 6–8 h | +1 onívoro |
+| Doce/Estimulante | 15 | +18 agora, −12 depois | 2–4 h | +1 doce |
+| Estranho | 5 | +10 (cômico) | 6–10 h | +1 estranho |
+
+Regras: **2–3 refeições/dia** cobrem a fome. Doce dá pico de energia (dopamina +0,2) e
+queda (cortisol +0,1) — viciante de propósito, mas com penalidade visível.
+
+### 4.2 Digestão
+
+- Ao comer: saciedade imediata; modificador de humor **rampa** de 0 → 100% em 25% do tempo
+  de digestão e volta a 0 no fim.
+- Digestão roda por timestamp no servidor (`digesting: {food, started_at, ends_at}`).
+- Comer de novo com digestão ativa: **enfileira** (até 2); acima disso, +estresse.
+- Overfeed (saciedade > 100): +10 estresse, sem ganho.
+
+### 4.3 Dieta permanente
+
+`diet_log` soma pontos por categoria. O **físico** (camada 3 do GDD) vem da proporção:
+
+| Perfil | Condição | Efeito |
+|---|---|---|
+| Atlético | proteína ≥ 45% + treino ≥ 3×/semana | energia máx. +10, raridade +5% |
+| Equilibrado | nenhuma categoria > 45% | neutro |
+| Guloso | doce ≥ 35% | saciedade +10%, energia máx. −5 |
+| Leve | vegetariano ≥ 55% | estresse −10%, força −5% |
+| Excêntrico | estranho ≥ 20% | títulos raros, raridade +3% |
+| Frágil | endogamia > 0,125 | saúde máx. 90 |
+
+### 4.4 Catálogo inicial (30 comidas)
+
+| Grupo | Itens |
+|---|---|
+| Carnívoro (10) | peixe grelhado, sardinha, ovo cozido, frango, carne, atum, camarão, fígado, bacon, linguiça |
+| Vegetariano (8) | salada, maçã, banana, cenoura, brócolis, arroz, feijão, batata |
+| Doce (6) | café, chocolate, bolo, sorvete, refrigerante, biscoito |
+| Estranho (6) | teclado, pedra, plástico, meia, caneta, folha seca |
+
+Cada item tem `id`, nome, categoria, nutrição, horas. Fonte única: `content/foods.json`
+versionado; cliente e servidor leem o mesmo arquivo.
+
+---
+
+## 5. Freezer
+
+- Comum: **7 slots** (1 por dia da semana); upgrades 14 e 21.
+- Comida guardada não estraga (freezer), mas **perde 10% de humor** após 7 dias (congelado).
+- "Auto-alimentar" (opcional): se fome < 30 e há comida, o pet come sozinho — **consome
+  estoque** e reduz o risco de morte. É a principal compra de QoL.
+- Freezer é um item de casa: ocupa tiles, pode ser movido, e visitantes **não** acessam.
+
+---
+
+## 6. Ciclo de vida
+
+| Estágio | Duração real | Comportamento | Mecânica |
+|---|---|---|---|
+| Ovo | 12 h | imóvel, pulsa | choca na incubadora ou na cama |
+| Filhote | 5 dias | segue o dono, chora | plasticidade ×2, não reproduz, fome mais rápida |
+| Jovem | 12 dias | explora, testa limites | personalidade consolida, treino começa |
+| Adulto | 30 dias | ápice | reprodução, academia, parque |
+| Sênior | **indefinido** | calmo, prestígio | aprendizado −50%, bônus de linhagem +10% |
+
+- Idade = `born_at` + **qualidade de cuidado** (média de saúde/estresse/fome dos últimos 7
+  dias), ±20%. Não é relógio puro: pet bem cuidado envelhece "melhor" (estágio mais tarde).
+- Transição é sempre anunciada com uma cena curta (2 s) e um novo título.
+- **Velhice não mata** (decisão D9). Sênior pode receber "Passagem" voluntária: ritual de 1
+  dia, gera memorial + herdeiro com +10% de raridade. É escolha, não punição.
+
+### 6.1 "Passagem" (opcional)
+
+| Requisito | Efeito |
+|---|---|
+| Sênior há ≥ 14 dias | botão aparece no perfil |
+| Confirmação dupla | não pode ser desfeito |
+| Resultado | memorial, heirloom, cama liberada, +10% raridade no próximo ovo da linhagem |
+| Custo | 0 (não é monetizado; seria antiético) |
+
+---
+
+## 7. Ausência do jogador
+
+Autonomia = quantas horas o pet "se vira" antes de a saúde começar a cair.
+
+```text
+autonomia = base_temperamento
+          + comfort/10 * 24h
+          + min(16h, 8h * amigos_na_casa)
+          + min(36h, 12h * refeicoes_no_freezer_auto)
+base: independente 120h | calmo 96h | sociável 72h | ansioso 48h | carente 36h
+```
+
+A tabela abaixo usa um pet **independente (120 h de autonomia)** como referência; para um
+carente (36 h), a escada inteira comprime proporcionalmente.
+
+| Tempo sem abrir | O que acontece | Comunicação |
+|---|---|---|
+| 24 h | saudade, humor cai | notificação "sentindo sua falta" |
+| 48 h | fome, estresse sobem | "estou com fome" |
+| 72 h | saúde começa a cair (se condições ruins) | "não estou bem" |
+| 120 h | risco real | "por favor, volte" |
+| > autonomia + 24 h com saúde 0 por 12 h | morte | tela de despedida + memorial |
+
+- **Pet sitter:** 7 dias, 1 grátis por estação, depois 150 moedas. Pausa a morte, não a
+  saudade (amizade ainda cai, mas menos).
+- **Modo viagem:** o jogador declara ausência; o jogo sugere freezer cheio + sitter.
+- Notificações locais são agendadas no pause; push cobre o caso de o app nunca reabrir.
+- **Nunca** morrer por: servidor fora, fuso, atualização, bug. O cálculo só usa tempo
+  canônico e condições explícitas.
+
+---
+
+## 8. Morte, memorial e luto
+
+- Tela de despedida com o histórico do pet (dias, apelidos, conquistas), sem culpa explícita.
+- Memorial permanente na conta; linhagem continua; itens da casa são liberados.
+- Herdeiro opcional: ovo da linhagem com bônus, **não** substitui automaticamente (o jogador
+  escolhe).
+- **Sem loot box de luto.** Nada de "pague para reviver".
+- Métrica de produto: morte deve ser **rara e compreendida**. Se > 2% dos jogadores ativos
+  perderem um pet por mês, o sistema está punitivo demais.
+
+---
+
+## 9. Amizade
+
+### 9.1 Dono ↔ pet
+
+| Ação | Ganho | Limite |
+|---|---|---|
+| Carinho | +2 | 20/dia |
+| Alimentar | +3 | 6/dia |
+| Passeio no parque | +5 | 1/dia |
+| Dormir junto | +1 | 3/dia |
+| Ausência | −1/dia após 3 dias | — |
+
+Limiares: 20 (conhecido), 50 (amigo), 75 (melhor amigo), 90 (vínculo). Vínculo alto reduz
+a autonomia? Não: aumenta a **resistência** à ausência (+20% autonomia) — o pet "confia".
+
+### 9.2 Pet ↔ pet
+
+- +1/h de convivência (cap 8/dia), +3 por brincadeira, +2 por conforto, −2 por briga.
+- Decai −1/dia após 3 dias separados.
+- 20 conhecidos, 50 amigos, 75 melhores, 90 vínculo (reprodução exige **≥ 80**).
+- Brigas: só se estresse > 70 **e** amizade < 20; nunca matam, no máximo −5 e um dia de "gelo".
+
+### 9.3 Interação automática
+
+A cada 30–60 s, cada pet escolhe uma ação por **softmax** sobre 6 opções:
+
+| Ação | Peso base | Modificado por |
+|---|---|---|
+| Aproximar/cheirar | 0,30 | curiosidade, amizade |
+| Brincar | 0,25 | energia, sociabilidade, amizade |
+| Oferecer conforto | 0,15 | estabilidade, amizade > 50 |
+| Disputar espaço | 0,10 | estresse, territorialidade |
+| Ignorar | 0,15 | estabilidade, fome |
+| Fugir/esconder | 0,05 | ansiedade, barulho |
+
+Temperatura do softmax = `1 + estresse`. O jogador **vê** a interação (balão + animação),
+mas não precisa autorizá-la. Isso é o "ecossistema" do GDD sem microgestão.
+
+---
+
+## 10. Reprodução
+
+Condições (todas, verificadas no servidor):
+
+| # | Condição |
+|---|---|
+| 1 | Ambos adultos, vivos, sem cooldown (7 dias desde o último ovo de cada um) |
+| 2 | Amizade pet↔pet ≥ 80 |
+| 3 | Saúde ≥ 70, fome ≥ 50, estresse ≤ 40 |
+| 4 | Mesma casa/visita por ≥ 2 h **ou** encontro no parque |
+| 5 | Cama livre **ou** fila de ovos < 2 (o ovo não precisa de cama imediata) |
+| 6 | "Celibato" desligado nos dois e "modo sossego" global desligado |
+
+Fluxo: cortejo (24 h) → gestação (72 h) → ovo (24 h para incubar) → choca (24–72 h conforme
+raridade) → filhote.
+
+- Sem cama no nascimento: o ovo fica "pronto" na geladeira/incubadora até liberar espaço;
+  nunca morre por falta de cama.
+- Aviso **antes**: "eles estão se aproximando" + botão "segurar" (evita ovo indesejado).
+- Limite duro: `pets vivos ≤ camas × 2` (berçário conta como cama temporária).
+
+---
+
+## 11. Genética e raridade
+
+### 11.1 Genes
+
+8 genes contínuos (0–1): tamanho, pelagem, energia, sociabilidade, metabolismo, resistência,
+curiosidade, afinidade. Filho = média dos pais ± mutação (5% por gene, ±0,15).
+
+### 11.2 Raridade
+
+| Raridade | Base | Bônus máximo | Efeito |
+|---|---|---|---|
+| Comum | 62,0% | — | cosmético |
+| Incomum | 24,0% | +2 | 1 traço extra |
+| Raro | 9,5% | +3 | 2 traços, VFX |
+| Épico | 3,5% | +4 | 3 traços, cor única |
+| Lendário | 0,9% | +5 | 4 traços, aura |
+| Mítico | 0,1% | +6 | título único, linhagem dourada |
+
+Rolagem no servidor: `peso_final = base × (1 + bônus_diversidade + bônus_cuidado) ×
+(1 − penalidade_endogamia)`, normalizado. Bônus de diversidade: até +25% por ancestrais
+distintos; cuidado: até +15%; endogamia > 0,125: topo cortado pela metade.
+
+**Sem compra de raridade.** Nenhum item de loja altera a rolagem.
+
+---
+
+## 12. Economia
+
+### 12.1 Fontes (por jogador ativo/dia)
+
+| Fonte | Moedas | Limite |
+|---|---|---|
+| Login | 10 | 1/dia |
+| Carinho/comida/brincar | 2–4 cada | ~60/dia |
+| Passeio (a pé) | 20 | 1/dia |
+| Foto classificada | 3 | 5/dia |
+| Missões diárias | 40 | 3 missões |
+| Conquistas | 50–500 | uma vez |
+| Aluguel de incubadora | 50–150 | por ovo |
+| Academia (mensalidade) | 200–400 | por aluno |
+
+Média ativa: **~140–170 moedas/dia**.
+
+### 12.2 Sumidouros
+
+| Item | Preço | Frequência |
+|---|---|---|
+| Comida no catálogo | 10–30 | 2–3/dia |
+| Upgrade de freezer (14/21) | 500/1.200 | uma vez |
+| Cama extra | 300 | por cama |
+| Casa nova | 2.000–8.000 | progressão |
+| Incubadora própria | 1.500 | uma vez |
+| Mensalidade de academia | 200–400 | mensal |
+| Passagem aérea | 800–2.500 | eventual |
+| Cosméticos | 100–600 | eventual |
+
+Meta: **faucet/sink entre 1,05 e 1,15** para jogador ativo; jogador casual fica levemente
+positivo (não punir quem joga pouco). Inflação monitorada por `saldo médio` e `moedas por
+jogador ativo`; se subir > 20% em 30 dias, aumenta sumidouro (evento, cosmético, taxa).
+
+### 12.3 Regras antiabuso
+
+- Sem troca de itens entre jogadores no v1 (D8) — elimina RMT e lavagem.
+- Mensalidade e aluguel com **escrow** e taxa de 10% (some do jogo, controla inflação).
+- Preço de academia com teto; anúncio claro do valor; cancelamento a qualquer momento.
+- Nada de "pague para não morrer".
+
+---
+
+## 13. Parques e academias (Fase 5)
+
+- **Parque Nacional Unificado** por região (shard), instância de 40 jogadores, 12 vagas
+  comerciais por instância.
+- Entrada **grátis a pé**: check-in GPS + passos + permanência de 2 min. Passe local pago
+  (50 moedas) para quem não pode caminhar (acessibilidade).
+- **Anti-monopólio:** 30% das vagas reservadas a jogadores com < 10 estruturas; rodízio
+  semanal; máx. 2 estruturas por jogador por parque; leilão com teto; visualização com
+  *boost* para novatos.
+- **Academia:** mensalidade 200–400, teto 500, taxa do parque 10%, aluno ganha +10% de
+  físico e XP social. Dono recebe no ledger; inadimplência cancela o acesso.
+- **Aeroporto:** viagem 800–2.500 moedas, destino por país; é sumidouro e conteúdo.
+
+---
+
+## 14. Clima e sensores no gameplay
+
+| Condição | Efeito |
+|---|---|
+| Chuva | +comfort dentro de casa; −energia no parque; ansiosos +estresse, excêntricos +humor |
+| Calor | +consumo de água/energia; parque mais visitado |
+| Frio | precisa de cobertor/aquecedor; comidas quentes valem +20% |
+| Primavera/verão | +energia basal, eventos sociais |
+| Outono/inverno | +recolhimento, cosméticos sazonais |
+| Passos do dono | +energia, −tédio (cap diário) |
+| Luz | escuro → sono; claro → vigília |
+| Barômetro | variação rápida → humor sutil (−2 a +2) |
+| Bateria baixa | −energia do pet (metáfora) |
+| Carregando | +comfort |
+| Chacoalhar | +estresse (−5 humor) |
+
+---
+
+## 15. Balanceamento: simulador e metas
+
+**Antes de calibrar no jogo**, rodar um simulador headless (C# console ou Python) com os
+mesmos parâmetros em JSON:
+
+- 10.000 pets × 90 dias.
+- Perfis de jogador: casual (2 sessões/dia, 6 min), regular (4×10 min), engajado (6×20 min),
+  churn (abandona no dia 7).
+- Métricas: mortes por coorte, ovos/pet/semana, moedas medianas, tempo até comprar casa,
+  tempo até esgotar conteúdo, fila de camas,% de jogadores com 0 moedas.
+
+| Métrica | Meta |
+|---|---|
+| Morte/mês — casual | **< 0,5%** |
+| Morte/mês — regular | **< 2%** |
+| Ovos/pet/semana | 0,3–0,6 |
+| Moedas medianas (regular, dia 30) | 800–1.500 |
+| Jogadores sem moeda | < 5% |
+| Tempo até 1ª casa nova | 10–20 dias |
+| Conteúdo esgotado (30 comidas) | > 45 dias |
+
+Gate: nenhuma fase vai para a loja sem o simulador rodar 3 cenários e o relatório anexado.
+
+---
+
+## 16. Telemetria mínima
+
+`session_start/end`, `pet_action`, `feed`, `freezer_store`, `stage_up`, `death`, `egg`,
+`hatch`, `purchase`, `absence_return`, `notification_open`, `park_enter`, `gym_join`,
+`brain_reject`, `snapshot_size`.
+
+Cada evento com `pet_id`, `day_index`, `coins`, `stage`, `personality_axes`. Sem PII.
+
+---
+
+## 17. Conteúdo de lançamento
+
+| Tipo | Quantidade | Observação |
+|---|---|---|
+| Comidas | 30 | §4.4 |
+| Móveis | 20 | cama, freezer, incubadora, academia, computador, comfort, decoração |
+| Casas | 5 | 1 inicial (2 camas), 2 médias (4), 2 grandes (6–8) |
+| Temas de tileset | 3 | Sprout Lands, Serene Village, Modern Interiors (licenciados) |
+| Eventos sazonais | 4 | um por estação, 2 semanas cada |
+
+Sem isso, não há retenção: 30 comidas parecem pouco, mas é o mínimo para 45 dias de
+novidade se cada uma tiver efeito e personalidade próprios.
+
+---
+
+## 18. Perguntas em aberto
+
+| # | Questão | Recomendação |
+|---|---|---|
+| C1 | 1 ou 3 sessões/dia como alvo? | 2–3 curtas; o pet "sente falta" mas não pune |
+| C2 | Morte permanente ou "fantasma"? | Permanente com memorial + herdeiro; sem revive pago |
+| C3 | Academia já no v1? | Não; só quando houver parque (P5) |
+| C4 | Doce vicia demais? | Testar no simulador; se > 50% da dieta, nerfar +18 → +12 |
+| C5 | Sênior indefinido pode encher a casa? | Limite `pets ≤ camas × 2` e Passagem voluntária |

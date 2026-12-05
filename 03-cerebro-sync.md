@@ -1,0 +1,325 @@
+# 03 — Cérebro Neural e Protocolo de Sincronização
+
+**Escopo:** topologia LIF, canais, aprendizado, personalidade, snapshot, validação e
+reconciliação. **Regra de ouro:** o cérebro governa **humor, comportamento e prontidão**;
+ele **nunca** cria moeda, item, ovo ou raridade. Isso mantém o pior ataque possível em
+"pet com humor estranho", não em "economia quebrada".
+
+---
+
+## 1. O que o cérebro decide (e o que não decide)
+
+| Decide | Não decide (servidor) |
+|---|---|
+| Humor imediato (feliz, alerta, entediado…) | Idade, estágio, morte, saúde canônica |
+| Reações a sensores e clima | Saldo, compras, vendas, mensalidades |
+| Comportamento automático (andar, brincar, dormir) | Reprodução e raridade do ovo |
+| Eixos de personalidade (com histórico) | Posse de item, casa, cama, freezer |
+| Prontidão para interagir com outro pet | Amizade canônica (o servidor soma) |
+
+O servidor recebe dos eixos apenas um **escore de prontidão** (0–1) que entra na fórmula de
+reprodução e no cálculo de ausência. Todo o resto é flavor.
+
+---
+
+## 2. Topologia de referência (port do Pestinha)
+
+O projeto-irmão declara **470 neurônios e 15.939 sinapses**. O port mobile mantém o
+**blueprint** e o número de sinapses, mas gera as conexões por código a partir de um JSON
+versionado (`brain_topology_v1.json`), não de uma matriz densa 470×470 (883 KB).
+
+| Grupo | Populações | Neurônios/pop | Total |
+|---|---|---|---|
+| Relé sensorial | 30 canais | 1 | **30** |
+| Interneurônios | 10 | 22 | **220** |
+| Motores | 15 | 12 | **180** |
+| Neuromoduladores | 4 | 10 | **40** |
+| | | | **470** |
+
+Sinapses: **15.939**, distribuídas em adjacência esparsa (CSR):
+
+| Conexão | Aprox. |
+|---|---|
+| sensorial → inter | 480 |
+| inter → inter (intra + lateral) | ~7.800 |
+| inter → motor | ~4.400 |
+| motor → motor (recorrência) | ~2.600 |
+| modulador → inter/motor | ~659 |
+| **total** | **15.939** |
+
+Memória: pesos `float32` = **62 KB**; estado de membrana + traços = **~35 KB**. Cabe em
+qualquer celular de 2018.
+
+### 2.1 Parâmetros LIF
+
+| Parâmetro | Valor | Observação |
+|---|---|---|
+| `tau_m` | 20 ms | membrana rápida; o protótipo usava 80 ms |
+| `V_rest` | 0 | |
+| `V_thresh` | 1,0 com adaptação (+`a` após spike, decai com `tau_a = 200 ms`) | evita disparo em bloco |
+| `V_reset` | 0 | |
+| refratário | 2 ms | |
+| ruído | gaussiano σ = 0,05 | semeado por PCG32 |
+| `dt` interno | **5 ms** (10 subpassos por step de 50 ms) | 200 integrações/s |
+| taxa máxima | 200 Hz | clamp de segurança |
+
+Equação por sinapse (forma explícita, sem exponencial por sinapse):
+
+```text
+V_i(t+dt) = V_i + dt/tau_m * ( -(V_i - V_rest) + Σ_j w_ij * s_j(t) + I_ext_i + noise )
+se V_i >= thresh_i: spike; V_i = reset; thresh_i += a; s_i = 1 por 2 ms
+```
+
+O laço de sinapses só roda para neurônios que dispararam no subpasso anterior (event-driven),
+o que mantém o custo proporcional à atividade, não a 15.939 × 200.
+
+### 2.2 Orçamento e fallback
+
+| Cenário | Alvo |
+|---|---|
+| 1 pet em 20 Hz | **< 1,5 ms** de CPU por step de 50 ms (~3% de um núcleo) |
+| 4 pets visíveis | **< 5 ms** por frame lógico (pets extras a 2 Hz) |
+| Fallback | `dt` interno de 10 ms (5 subpassos) — muda só performance, não o protocolo |
+
+Medição obrigatória em **Moto G 2022** e **Galaxy A15**; se estourar, reduzir populações
+(300 neurônios) e versionar a topologia (`topology = 2`).
+
+---
+
+## 3. Os 30 canais
+
+O `TamagoshBrain` atual tem 12; a Fase 1 implementa 30, agrupados:
+
+| Grupo | Canais | Fonte |
+|---|---|---|
+| Ambiente (10) | `light`, `motion`, `shake`, `compass_delta`, `pressure_delta`, `steps`, `battery_low`, `charging`, `covered` (proximidade), `circadian` | sensores + relógio |
+| Clima/estação (4) | `rain`, `heat`, `cold`, `season_shift` | cache do servidor |
+| Casa (4) | `comfort`, `hunger`, `energy`, `stress` | simulação local validada |
+| Social (4) | `owner_caress`, `friend_near`, `pet_near`, `play` | interação + presença |
+| Comida (4) | `carnivore`, `veggie`, `sweet`, `weird` | digestão (rampa) |
+| Atividade (4) | `workout`, `sleep`, `boredom`, `loneliness` | ações + homeostase |
+
+Cada canal tem: ganho, habituação (`tau_rec` 30–300 s), ruído Poisson e um flag de
+disponibilidade. Sensor ausente → canal constante em 0 e **peso 0** (não "quebra").
+
+### 3.1 Neuromoduladores
+
+| Modulador | Efeito | Faixa |
+|---|---|---|
+| Dopamina | ganho de `Playful`, plasticidade (+), limiar (−) | 0–1 |
+| Serotonina | estabilidade, decaimento de estresse, ruído (−) | 0–1 |
+| Cortisol | ganho de `Frustration`, limiar (−), plasticidade (−) | 0–1 |
+| Energia metabólica | multiplica o drive global (0,4–1,0) | 0–1 |
+
+Atualização: EMA de 5 min + eventos (carinho +0,14 dopamina, fome −cortisol etc.).
+Sem multiplicar neurônios: moduladores alteram **ganho/limiar/taxa**, não a topologia.
+
+---
+
+## 4. Aprendizado
+
+| Mecanismo | Implementação | Limite por snapshot |
+|---|---|---|
+| Habituação | `h_c = h_c + (1-h_c)·dt/τ_rec − act·k`, piso 0,25 | — |
+| STDP de 3 fatores | traço de elegibilidade por sinapse; recompensa (carinho/comida) consolida; punição (fome/estresse) reverte | `abs(Δw) ≤ 0,25`; `Σ abs(Δw) ≤ 0,05·N` |
+| Rescorla–Wagner | canais preditores (ex.: `charging` antes de dormir) reforçam expectativa | idem |
+| Bandit contextual | 30 contextos × 6 ações, Q-values com ε-greedy (ε = 0,1) | Q ∈ [−1, 1] |
+
+Pesos finais em `[-2, 2]`; quantização `q = round(w · 8192)` em `int16`.
+
+**Não há backprop.** O cérebro não "aprende a jogar"; ele aprende associações locais —
+exatamente o que gera personalidade emergente sem risco de explosão.
+
+---
+
+## 5. Personalidade em 4 eixos
+
+Calculados por EMA de 7 dias sobre taxas motoras + histórico (dieta, presença, clima):
+
+| Eixo | Derivação | Baixo → Alto |
+|---|---|---|
+| Energia | motor `Wander/Cheer` + passos do dono | Letárgico → Hiperativo |
+| Sociabilidade | `PlaySocial` + amizades + visitas | Arredio → Festeiro |
+| Estabilidade | `Settle` − `Angry` − cortisol | Ansioso → Zen |
+| Curiosidade | `Curious` + canais novos + exploração | Caseiro → Explorador |
+
+Arquétipo = centróide mais próximo entre os **12 do GDD** (Explorador, Zen, Estressado,
+Atleta, Preguiçoso, Carente, Rebelde, Sociável, Guloso, Guardião, Excêntrico, Noturno),
+com histerese de 1 dia para não "piscar" de personalidade.
+
+**Título por IA (Fase 3):** a IA **não** inventa fatos. Ela recebe um *fact sheet*
+(`eixos`, top-3 hábitos, clima vivido, dieta dominante, arquétipo) e só parafraseia em 1
+frase. Saída validada contra uma lista de fatos; se citar algo fora dela, cai no template.
+Cache de 7 dias; custo ~US$ 0,002/pet/mês.
+
+---
+
+## 6. Snapshot: formato e cadência
+
+### 6.1 Protobuf (v1)
+
+```proto
+syntax = "proto3";
+package tamagosh.brain.v1;
+
+message BrainSnapshot {
+  uint32 schema        = 1;   // 1
+  uint32 topology      = 2;   // 1 = 470 neurônios
+  string pet_id        = 3;
+  string device_id     = 4;
+  uint64 seq           = 5;   // monotônico por pet
+  uint64 tick          = 6;   // passos de 50 ms desde o nascimento
+  int64  client_time   = 7;   // ms UTC (informativo)
+  bytes  weights_q     = 8;   // int16 LE, len = synapse_count, escala 8192
+  repeated float homeostasis = 9  [packed = true]; // [dop, ser, cort, atp]
+  repeated float axes        = 10 [packed = true]; // [energia, social, estab, curios]
+  bytes  event_digest  = 11;  // sha256 dos últimos 100 eventos canônicos
+  bytes  hmac          = 12;  // HMAC-SHA256(device_key, campos 1..11)
+  string integrity     = 13;  // token Play Integrity (curto)
+  uint32 crc32         = 14;
+}
+
+message BrainDelta {
+  uint32 schema    = 1;
+  uint64 base_seq  = 2;
+  uint64 seq       = 3;
+  repeated uint32 index = 4 [packed = true]; // índices alterados (varint)
+  repeated sint32 value = 5 [packed = true]; // valores int16
+  // demais campos iguais ao snapshot
+}
+```
+
+### 6.2 Tamanho
+
+| Item | Bytes |
+|---|---|
+| Full: 15.939 × int16 | 31.878 |
+| + header/homeostase/eixos | ~32.200 |
+| zstd nível 3 | **~16–19 KB** |
+| Delta típico (1–3% dos pesos) | **0,9–2,5 KB** |
+| Delta pós-sono (sem aprendizado) | ~0,3 KB (só homeostase) |
+
+### 6.3 Cadência e armazenamento
+
+- **Foreground:** a cada **180 s**, um pet por vez (round-robin).
+- **Pause/background:** snapshot final de todos os pets.
+- **Servidor:** mínimo 60 s entre snapshots; máximo 30/hora.
+- **Storage:** último por pet + 1/dia por 30 dias; deltas não são guardados (o full é barato).
+- **Custo:** 10k DAU × 20 snapshots/dia × 18 KB ≈ **3,6 GB/dia** se tudo fosse guardado;
+  guardando 1/dia + último, **~250 MB** de repouso.
+
+---
+
+## 7. Validação no servidor
+
+Duas camadas: **rápida (síncrona, <10 ms)** e **profunda (fila, offline)**. O jogador nunca
+espera a profunda.
+
+| # | Regra | Ação se falhar |
+|---|---|---|
+| V1 | `schema`/`topology` conhecidos | 409 + cliente atualiza |
+| V2 | pet pertence ao usuário autenticado | 403 |
+| V3 | `seq > last_seq` e `gap ≤ 5` | 409 (reconcilia) |
+| V4 | `tick` coerente com `seq` (±2%) | clamp + flag |
+| V5 | `client_time` dentro de ±10 min do servidor | ignora campo |
+| V6 | pesos finitos, em `[-2, 2]` | rejeita snapshot |
+| V7 | `abs(Δw) ≤ 0,25` e `Σ abs(Δw) ≤ 0,05·N` por sinapse/snapshot | **clamp** (aceita o válido) |
+| V8 | homeostase ∈ [0,1], Δ ≤ 0,25/snapshot | clamp |
+| V9 | homeostase compatível com fome canônica ±0,15 | clamp para o valor do servidor |
+| V10 | eixos ∈ [0,100], Δ ≤ 10/snapshot | clamp |
+| V11 | `event_digest` = hash dos últimos 100 eventos do servidor | rejeita |
+| V12 | Play Integrity `PLAY_RECOGNIZED`, emitido < 1 h | degrada (sem rewards) |
+| V13 | HMAC do dispositivo válido | rejeita |
+| V14 | ≤ 30 snapshots/hora | 429 |
+| V15 | estatísticas impossíveis (ex.: amizade +50 em 3 min) | quarentena + análise |
+
+**Poder de voto:** o snapshot aceito influencia humor/comportamento local e o escore de
+prontidão; **não** altera saldo, ovos ou raridade. Um cérebro forjado só produz um pet
+"estranho", nunca vantagem econômica.
+
+### 7.1 Detecção de anomalia (fila)
+
+- Distribuição de pesos vs. população da mesma topologia (z-score > 4 → quarentena).
+- Aprendizado impossível: `Σ|Δw|` alto por muitas horas seguidas.
+- Snapshots "perfeitos" demais (variância ~0) — sinal de replay.
+- Replay de `seq`/`hmac` antigo → nonce + janela de 10 min.
+
+Quarentena não pune: apenas marca, mantém o último snapshot válido e gera relatório. Ban só
+com evidência repetida e revisão humana.
+
+### 7.2 Reconciliação no cliente
+
+```text
+POST /brain -> 409 { accepted_seq, reason }
+cliente:
+  baixa objeto do snapshot aceito (pré-assinado)
+  substitui pesos e homeostase
+  mantém a UI e a casa (nada do jogador é perdido)
+  exibe "Pestinha piscou e voltou a si" (1,5 s)
+```
+
+---
+
+## 8. Save local e integridade
+
+```text
+brain-{petId}.bin
+  magic   "TGB1"        4 B
+  schema  u16           2
+  topo    u16           2
+  seq     u64           8
+  tick    u64           8
+  seed    u64           8
+  crc32   u32           4
+  weights int16[15939]  31.878 B
+  homeo   f32[4]        16 B
+  axes    f32[4]        16 B
+  gzip + AES-GCM (chave no Keystore)
+```
+
+- CRC valida antes de decifrar (rápido) e depois (integridade).
+- `tampered = true` → apaga, baixa o último snapshot válido, mantém progresso do pet.
+- Save local do SQLite usa WAL; `Application.persistentDataPath`; backup Android
+  (`allowBackup=false` — o estado vai para a nuvem, não para o backup do sistema).
+
+---
+
+## 9. Ciclo de vida do cérebro
+
+| Evento | Ação |
+|---|---|
+| Ovo | brain "dormente": topologia semeada, sem simulação |
+| Nascimento | brain inicializado com `seed = genome.seed` e pré-treino de 1.000 passos com canais neutros |
+| Sono do app | snapshot final; brain pausa |
+| Ausência | servidor aplica homeostase; ao voltar, cliente recebe vitais e reaquece o brain por 30 s de simulação acelerada |
+| Morte | brain congelado; snapshot final vai para o memorial |
+| Reprodução | genoma novo = nova seed; **nada** do brain dos pais é herdado (só traços via genoma) |
+
+**Decisão:** o cérebro não roda no servidor. Simular 10k cérebros em background custaria
+mais que o jogo inteiro e não muda o gameplay: ausência é regra, não emergência neural.
+
+---
+
+## 10. Testes obrigatórios
+
+| Teste | Critério |
+|---|---|
+| Determinismo | mesmo seed + mesmos estímulos → mesmas taxas motoras (tolerância 0) |
+| Estabilidade | 24 h de simulação acelerada sem NaN, sem saturação de pesos |
+| Sensibilidade | escuro → `Drowse` sobe; carinho → `Cheer`/`Settle` sobem |
+| Fome | fome > 80 por 2 h → `Frustration` sobe e muda humor |
+| Performance | Moto G 2022: < 1,5 ms/step, < 4%/h de bateria |
+| Fuzz | snapshots truncados/aleatórios nunca derrubam o parser |
+| Regressão | golden seeds com hashes de motor rates versionados |
+
+---
+
+## 11. Perguntas em aberto
+
+| # | Questão | Recomendação |
+|---|---|---|
+| B1 | 470 neurônios ou 300 no low-end? | Medir primeiro; 300 é fallback, não padrão |
+| B2 | Guardar traço de elegibilidade no save? | Sim, 15.939 × 4 B = 64 KB, vale a continuidade |
+| B3 | zstd no cliente ou só gzip? | zstd (Unity tem plugin); ganho de 15–20% |
+| B4 | IA de título na Fase 3 ou já no beta? | Fase 3; template determinístico resolve o beta |
+| B5 | Recompensa pode alterar pesos? | Só via 3 fatores; nunca escrever peso direto do servidor |
