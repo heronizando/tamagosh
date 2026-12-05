@@ -23,13 +23,14 @@ app_user ──┬── auth_identity
            │    ├── brain_snapshot
            │    ├── pet_location (dentro/fora — escolha do pet)
            │    ├── pet_feeling_log (sentimentos, 04 §15)
+           │    ├── pet_illness (doenças, 04 §8.7)
            │    ├── pet_event
            │    ├── diet_log
            │    ├── friendship (pet↔pet)
            │    └── egg ── incubator_rent
            ├── memorial
            └── notification
-content: item_def, food_def, feeling_def, food_instance, weather_cache, feature_flag
+content: item_def, food_def, feeling_def, illness_def (04 §8.7), food_instance, weather_cache, feature_flag
 ```
 
 ---
@@ -648,6 +649,37 @@ create table death_guardian (
   check (expires_at > starts_at)
 );
 create index on death_guardian (pet_id, expires_at desc);
+
+-- Doenças (04 §8.7). Uma linha por episódio; doença ativa = resolved_at is null.
+create table pet_illness (
+  id           uuid primary key,
+  pet_id       uuid not null references pet(id) on delete cascade,
+  illness_id   text not null,               -- FK lógica p/ content.illness_def (04 §8.7.1)
+  stage        text not null default 'prodromica'
+               check (stage in ('prodromica','ativa','grave','resolvida')),
+  source_pet   uuid references pet(id),     -- rastreamento "pegou de X" (04 §8.7.2); nunca dono
+  dreno_hp     numeric(4,2) not null default 0,   -- snapshot do def no início (balanceamento auditável)
+  started_at   timestamptz not null default now(),
+  treated_at   timestamptz,                 -- primeira cura/receita aplicada
+  resolved_at  timestamptz,
+  led_to_death boolean not null default false    -- marca a causa `doenca` (04 §8.2)
+);
+create index illness_active on pet_illness (pet_id) where resolved_at is null;
+create index illness_source on pet_illness (source_pet) where source_pet is not null;
+
+-- Definição versionada (fonte única como foods.json; cliente e servidor leem igual)
+create table illness_def (
+  id             text primary key,          -- indigestao | resfriado | pulgas | ...
+  name_key       text not null,             -- l10n (D17)
+  drain_per_h    numeric(4,2) not null,
+  prodromic_h    numeric(5,1) not null,     -- fase de aviso antes do dreno (6–12h)
+  transmissible  boolean not null default false,
+  vector         text check (vector in ('contato','gotricula','superficie','incubadora','nenhum')),
+  contagious_h   numeric(6,1),              -- janela contagiosa desde o sintoma
+  curable_home   boolean not null default true,  -- rota gratuita lenta deve SEMPRE existir (04 §8.7.3)
+  symptom_icon   text not null,             -- sprite/animação do sintoma visual (04 §15)
+  content_version integer not null references content_version(version)
+);
 
 -- Parque Nacional (registro + encontros; salas em tempo real vivem no Colyseus, não aqui)
 create table park (

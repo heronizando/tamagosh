@@ -168,6 +168,23 @@ visita a casa alheia → só sentimentos owner_only=false (04 §15.1)
 - **Acessibilidade:** forma + movimento distintos por família (04 §15.1); alt-text no card;
   opção "tamanho grande" para os ícones (08 §8).
 
+### 5.4c Doença na UI (revisão 2026-12-06 — regras em 04 §8.7)
+
+```text
+fase prodrômica → só o SINTOMA visual no sprite (nariz, penas arrepiadas), sem ícone nem push
+ícone #11 Doente aparece quando vira fase ativa → micro-card "está gripado · sopa e sono ajudam"
+drawer do pet → aba "diário de saúde": episódios passados, cura usada, origem ("pegou de X na visita")
+doença grave (HP < 40 com doença ativa) → entra na prioridade Crítica da tabela §7 (1/dia, máx 1 total)
+veterinário → mapa do parque/bairro, pin próprio; consulta mostra diagnóstico + receita (04 §8.7.3)
+```
+
+- Nunca mostrar nome clínico assustador nem barra de "progresso da doença" — só estado e dica
+  acionável, coerente com a regra de ouro de §5.4b (descreve, não cobra).
+- Se houver risco real de despedida por `doenca`, o fluxo é o mesmo de §5.7 (morte): chamado de
+  socorro único, guardião remoto na notificação. A doença não cria caminho de pânico próprio.
+
+---
+
 ### 5.5 Voltar depois de dias
 
 ```text
@@ -235,6 +252,7 @@ despedida (porta aberta 24 h; push único "X precisa de você agora")
 | Saudade | 24 h sem abrir | 1/dia |
 | Fome | fome < 30 | 1/dia |
 | Crítico | saúde < 40 | 1/dia (prioridade) |
+| Doença ativa | ícone #11 há > 24 h sem melhora (04 §8.7) | 1 por episódio, tom de dica ("ele continua gripado") |
 | Ovo pronto | choca | 1 por evento |
 | Missão diária | horário escolhido | 1/dia |
 | Evento sazonal | início | 1/semana |

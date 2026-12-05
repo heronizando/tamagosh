@@ -41,7 +41,7 @@ Quatro barras visíveis + uma oculta (saúde) que só aparece quando cai:
 | **Fome** | saciedade | comer | 3,33/h (+50% acordado e ativo) | 100 → 0 em ~30 h |
 | **Energia** | disposição | dormir (+12/h), comer (+8) | −4/h acordado; treino −20 | |
 | **Estresse** | tensão | fome > 70 (+3/h), solidão (+2/h), barulho/queda | sono (−6/h), carinho (−8), comfort (−1/h) | |
-| **Saúde** | integridade | +2/h se fome > 50 e estresse < 50 | −4/h se fome < 20; −2/h se estresse > 80 | só visível < 70 |
+| **Saúde** | integridade | +2/h se fome > 50 e estresse < 50 **e sem doença ativa** | −4/h se fome < 20; −2/h se estresse > 80; dreno da doença (§3.3) | só visível < 70 |
 | **Amizade (dono)** | vínculo | carinho/comida/passeio | −1/dia após 3 dias sem contato | 0–100 |
 
 ### 3.1 Fórmulas
@@ -75,6 +75,21 @@ morte por bug, fuso, servidor fora — e agora também por "esqueci o app aberto
 
 Sem as três condições, o pet entra em **estado crítico** ("aninhado", HP 1) e o jogador
 recebe aviso. Estado crítico não degrada sozinho para morte: exige causa ativa contínua.
+
+### 3.3 Doenças (revisão 2026-12-06)
+
+*(Antes desta revisão, "doença" existia apenas como sintoma — o ícone `Doente` de §15 e a
+garantia E9 dos ovos. Não havia catálogo, transmissão, cura nem veterinário. A especificação
+canônica está em §8.7; aqui vai só o essencial para os vitais.)*
+
+- Saúde tem agora **dois caminhos**: dreno situacional (fome/estresse, §3.1) e dreno por
+  doença (§8.7). Uma doença nunca drena saúde diretamente abaixo de 20 — ela empurra o pet
+  para **debilitado**, e é a *causa* da doença que pode completar a janela de 12 h até a
+  despedida (§8.1). Isso mantém a máquina de estados de §8 como única porta de óbito.
+- Recuperação natural (+2/h) fica **bloqueada** enquanto houver doença ativa sem tratamento.
+- Imunidade vem de cuidado, não de sorte: sono regular, dieta equilibrada e casa confortável
+  reduzem a chance de infecção (§8.7.2). O oposto também vale — negligência prolongada abre
+  portas. Nada de doença aleatória punitiva em pet bem cuidado: chance-alvo < 2%/semana.
 
 ---
 
@@ -238,6 +253,7 @@ Regras da máquina:
 | `descuridio` | estresse ≥ 90 e HP = 0 por ≥ 24 h (ambiente hostil crônico) | raro |
 | `intemperie` | frio/calor extremo ≥ 12 h **com porta aberta e sem abrigo/aquecedor** (§14/§16) | sazonal |
 | `agressao` | agressão recebida no parque com reatividade extrema (§9.2/§24) | episódico |
+| `doenca` | doença não tratada que atingiu estágio grave e completou a janela de 12 h (§8.7) | raro, e deve ser evitável |
 | `idade` | **não existe** — velhice nunca mata (D9); sênior tem Passagem voluntária (§6.1) | — |
 | `bug/fuso/offline` | **impossível por construção** — tempo canônico + conditions explícitas | 0 |
 
@@ -282,6 +298,87 @@ Morte por abandono puro é vetada por design (é indistinguível de bug e gera r
   perderem um pet por mês, o sistema está punitivo demais. Nova métrica irmã: **taxa de
   reversão em despedida** (meta: > 50% das despedidas terminam em resgate, não em óbito —
   se for menor, a escada de avisos ou o push estão falhando).
+
+### 8.7 Doenças (revisão de 2026-12-06)
+
+*(Preenche a última lacuna do modelo de saúde: até aqui, "doente" era só um ícone de §15.
+Agora doença é um subsistema com catálogo, estágios, transmissão, cura e veterinário —
+sempre subordinado à máquina de estados de §8.1: doença sozinha nunca mata, só a causa
+`doenca` com janela completa chega à despedida.)*
+
+#### 8.7.1 Catálogo de lançamento (12 doenças)
+
+Nomes são descritivos e fofos, nunca clínicos/assustadores; cada uma tem **sintoma visual**
+(além do ícone de sentimento), que é como o dono descobre sem dashboard.
+
+| id | Nome | Gatilho principal | Dreno HP | Transmissível | Cura |
+|---|---|---|---|---|---|
+| `indigestao` | Indigestão | overfeed / comida estragada / doce ≥ 35% crônico | −1/h, ≤ 24 h | não | jejum + chá (caseiro) |
+| `resfriado` | Resfriado | frio noturno sem cobertor, porta aberta no inverno (§14) | −1,5/h | sim (gota, casa) | sono + sopa; remédio se > 48 h |
+| `dor_crescimento` | Dor de crescimento | filhote/jovem com treino ≥ 5×/semana | −0,5/h | não | descanso obrigatório 2 dias |
+| `insolacao` | Insolação | calor extremo fora de casa ao meio-dia real | −3/h (rápido!) | não | entrar + água; sempre aviso prévio |
+| `pulgas` | Pulgas | visitas ao parque sem banho há > 10 dias | −0,8/h + coceira | sim (parque) | banho + pente (item) |
+| `fungo_casca` | Fungo na casca | ovo/choco em incubadora sem cama limpa | afeta eclosão (−raridade), não HP | sim (incubadora) | limpeza da incubadora |
+| `estresse_agudo` | Calafrio nervoso | evento assustador (tempestade, agressão) em medroso | −1/h enquanto estresse > 80 | não | carinho + ambiente calmo |
+| `alergia` | Alergia sazonal | pólen/clima (bioma × estação, §14/§24.1) | −0,6/h intermitente | não | anti-histamínico; genético (ver abaixo) |
+| `bicho_do_park` | Enjoo de passeio | soltura no parque com energia < 20 | −1/h, ≤ 12 h | não | repouso em casa |
+| `caramunha` | Caramunha (parasita) | comer "estranho" (pedra, meia) ≥ 3× | −1,2/h | sim (fezes, quintal) | vermífugo (veterinário) |
+| `fraqueza` | Fraqueza | endogamia > 0,125 (perfil Frágil, §4.3) | teto de HP 90 + recaídas | não | manejo cuidadoso; não tem "cura", tem linhagem |
+| `malestar_ovo` | Ovo apático | temperatura errada na incubadora (§16) | atrasa choco, pode levar a E9 | não | corrigir ninho antes de 12 h |
+
+Regras transversais:
+
+- Máx. **1 doença ativa** por pet (nada de pile-up); infecção nova com doença ativa → a mais
+  forte prevalece, a outra vira "sequela leve" (humor −5 por 3 dias).
+- Toda doença tem **fase prodrômica** (sintoma sutil por 6–12 h antes do dreno): o jogador
+  sempre tem chance de agir cedo. Doença súbita fatal não existe.
+- Doenças deixam **memória no genoma**: imunidade adquirida (mesma doença: chance −70% por
+  30 dias) e predisposição hereditária leve (`alergia`, `caramunha` têm gene de suscetibilidade
+  com herdabilidade ~0,2 — coerente com C8: no v1 só temperamento herda de verdade; o gene de
+  suscetibilidade é flag futuro, não regra atual).
+- Filhote: dreno ×0,5 mas fase prodrômica mais curta (mais vulnerável, menos letal — narrativa
+  de "preciso cuidar melhor", não de punição).
+
+#### 8.7.2 Transmissão (lenta e legível, nunca surpresa)
+
+- Vetores: **contato próximo prolongado** (> 30 min juntos na mesma casa/parque), **gotículas**
+  (dormir no mesmo quarto sem cama própria), **superfície** (brinquedo/cama compartilhada em
+  até 6 h) e **incubadora** (ovos no mesmo slot).
+- Janela contagiosa definida por doença (ex.: resfriado 24 h desde o sintoma; pulgas até banho).
+- No parque: encontros de §24 contam como contato **apenas** para vetores de gotícula/superfície,
+  com probabilidade baixa (~5%/encontro) — o parque não pode virar camera obscura de pragas.
+- Pet em custódia/guardião (§8.4) não transmite nem adquire.
+- Regra de UI: quando um pet do jogador pega algo contagioso, o diário registra **"pegou de
+  {{pet}} na visita"** se houver rastreamento (só mostra nome do pet, nunca do dono — §22.4).
+
+#### 8.7.3 Diagnóstico, veterinário e economia da cura
+
+- **Autocuidado resolve ~70%** dos casos (descanso, higiene, alimentação adequada, aquecer/esfriar).
+- **Veterinário** = prédio no parque/bairro (não loja de itens): consulta custa **30–80 moedas**
+  conforme severidade; dá diagnóstico imediato (sem ele, o jogador vê só o sintoma) + receita.
+  É sink econômico legítimo, **nunca** gate de sobrevivência: toda doença curável tem rota
+  gratuita lenta (dias extras de cuidado). Pagamos conveniência, não vida.
+- Remédios vêm como **receita** consumível (3–7 doses), não estoque infinito; item `kit_primeiros_socorros`
+  na casa trata os 4 casos leves sem sair.
+- Anti-pattern vetado: nada de "morre se não comprar o remédio em 24 h" — isso viola §8.5 e
+  geraria review 1★.
+
+#### 8.7.4 Sanidade emocional e tom
+
+- Sintomas são **fofos-tristes**, não gore: bolhas, narizinho, penas arrepiadas, espirro com
+  estrelinha. Coerente com §15 (ícones animados) e §23 (som de espirro fofo, zero som clínico).
+- Nenhuma doença menciona doenças reais de animais de estimação de forma alarmista; nomes são
+  inventados e o tooltip diz "nada grave se cuidarmos dele".
+- Doença tratada a tempo rende **momento de vínculo**: cena curta de agradecimento, +amizade 3
+  (reforço positivo pelo cuidado, não pela ansiedade).
+
+#### 8.7.5 Telemetria e metas de balanceamento
+
+- Taxa-alvo: pet médio adoece **1–2×/mês**; > 4× = sistema punitivo; 0 = sistema morto.
+- % de doenças resolvidas por autocuidado (meta > 65%), taxa de visita ao veterinário
+  (meta 20–40% — muito alta indica medo mal calibrado), óbitos por `doenca` (meta < 5% de
+  todos os óbitos; se passar, aumentar fase prodrômica ou reduzir dreno).
+- Tudo entra no simulador de §17 como novo eixo antes do port para Unity.
 
 ---
 
@@ -559,7 +656,7 @@ jogador lê o bicho, não o dashboard.
 | 8 | Com medo | trovão, tempestade, predador, queda | escudo/tremor | evento ± 10 min | medroso: mais forte |
 | 9 | Com frio | clima frio sem cobertor/aquecedor | floco de neve azul | contínuo | busca cama/lareira |
 | 10 | Com calor | clima calor, energia alta fora | sol pingando | contínuo | busca sombra/água |
-| 11 | Doente | saúde < 70 ou digestão falhou | termômetro esverdeado | contínuo | só dono |
+| 11 | Doente | saúde < 70 ou digestão falhou **ou doença ativa (§8.7)** | termômetro esverdeado + sintoma específico (nariz, penas arrepiadas) | contínuo | só dono |
 | 12 | Indigesto | overfeed/comida estragada | redemoinho na barriga | 2–4 h | recusa comida |
 | 13 | Solitário | solidão > 12 h sem contato | fantasma abraçando próprio rabo | contínuo | +estresse |
 | 14 | Com saudade | dono ausente > 24 h | envelope/cartinha flutuando | até retorno | notificação |
@@ -709,6 +806,7 @@ novidade se cada uma tiver efeito e personalidade próprios.
 | C6 | Nome do pet tem filtro? | Sim: lista de profanidade + limite 16 chars; renomear grátis 1×/90 dias (08 §5.1) |
 | C7 | Mercado tem piso de preço e fee mínimo? | Sim: piso por raridade estimada pós-eclosão + fee mínimo em moedas (evita lavagem de moeda via ovos baratos) |
 | C8 | Pets herdam sensibilidade ao frio/calor dos avós? | Não no v1 — só temperamento herda pela árvore (11.1a); traços físicos ficam no genoma visual |
+| C9 | Doenças entram no v1 ou Fase 2? | **Parcial no v1** (§8.7): 6 doenças sem transmissão (indigestão, resfriado, dor de crescimento, insolação, estresse agudo, ovo apático) + sintomas visuais; transmissão e veterinário na Fase 2. Sistema de saúde sem doenças é decorativo — mas catálogo completo exige simulador calibrado primeiro |
 
 ---
 
@@ -728,6 +826,7 @@ irmãos. Cada linha aponta onde vive a regra:
 | L7 | **Exportação/exclusão de conta (LGPD)** já cobre backup de progresso? | 05 §(direitos) + nota em §22.4 |
 | L8 | **Parque: biomas, soltar pet, chat, segurança física, custo de sala** | novo §24 + 02 §8 (`park`/`park_visit`/`park_encounter`) + 08 §5.6 + 05 §9 + 06 P5 |
 | L9 | **Morte**: condições contraditórias entre §3.2 e §7; sem causas nomeadas, sem resgate de despedida, sem política para conta abandonada | revisão 2026-12-06 — §3.2 reescrito + §8 expandido (máquina de estados, causas, chamado de socorro, guardões, custódia) |
+| L10 | **Doenças**: "doente" era só um ícone de sentimento; sem catálogo, transmissão, cura, veterinário nem integração com a morte | revisão 2026-12-06 — novo §8.7 (12 doenças, estágios, vetores, economia da cura) + §3.3 nos vitais + causa `doenca` em §8.2 + tabela `pet_illness` em 02 §8 |
 
 ---
 

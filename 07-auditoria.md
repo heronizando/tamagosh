@@ -51,7 +51,9 @@ casa e freezer cheio. Ou seja: um pet independente numa casa boa resiste ~6 dias
 isolado, ~2 dias.
 
 Proteções: pet sitter (7 dias, 1 grátis/estação), modo viagem, e **nunca** morrer por
-servidor fora, fuso ou bug (o cálculo só usa tempo canônico).
+servidor fora, fuso ou bug (o cálculo só usa tempo canônico). Doenças (04 §8.7) seguem a
+mesma filosofia: sempre com fase prodrômica avisada, cura gratuita lenta existente e óbito
+apenas via máquina de estados — nunca morte súbita por "rolagem de dado".
 
 **Meta:** < 0,5% dos casuais e < 2% dos regulares perdem um pet por mês. Se passar, o
 sistema está punindo, não ensinando. A morte deve gerar **história**, não raiva.

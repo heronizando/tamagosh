@@ -61,6 +61,13 @@ adota uma regra única.
 > despedida resgatável 24 h, guardiões (sitter/visita solidária/ninho-albergue) e custódia —
 > conta abandonada nunca mata. Esquema: `pet.life_state`, `memorial.cause*`, `death_guardian`.
 >
+> **Doenças (2026-12-06, 04 §8.7):** "doente" deixou de ser só um ícone de sentimento e virou
+> subsistema: catálogo de 12 doenças com gatilho, dreno e cura; estágios prodrômico→ativa→grave
+> (sempre com aviso antes do dreno); transmissão lenta e legível (contato/gotícula/superfície/
+> incubadora); veterinário como sink opcional que **nunca** gateia sobrevivência (toda cura tem
+> rota gratuita lenta); causa `doenca` na máquina de morte. v1 = 6 doenças sem transmissão (C9).
+> Esquema: `pet_illness`, `illness_def` (02 §8). UX em 08 §5.4c.
+>
 > **Parque Nacional — regras de mundo (2026-12-05, 04 §24, 02 §8, 08 §5.6):** campo aberto
 > contínuo com shards costurados por faixas de transição; **bioma real da região** (coluna
 > `biome` + PostGIS); soltar pet só em zona segura com LIF autônomo e encontros que viram
