@@ -48,7 +48,7 @@ houver conflito de número, vale o `hud.md`; onde houver conflito de fluxo, vale
 | **Casa / Editar** | botão Casa | grade, móveis, troca de tema | modo explícito, com "concluir" |
 | **Alimentar** | botão Comida | freezer (7), catálogo, câmera | 3 abas, sem scroll infinito |
 | **Dieta** | perfil | pontos por categoria, físico | transparência |
-| **Social** (P4) | top strip | amigos, visitas, ovos | assíncrono |
+| **Social** (P4) | top strip | amigos, visitas, ovos (vitrine com árvore de 3 gerações + "anunciar ovo" / "comprar") | assíncrono; escrow invisível ao usuário |
 | **Loja** | top strip | cosméticos, casas, QoL | preço sempre visível |
 | **Ajustes** | top strip | som, idioma, sensores, privacidade, conta | LGPD de 1 toque |
 | **Memorial** | perfil | pet falecido, histórico | sem CTA de compra |

@@ -261,6 +261,27 @@ raridade) → filhote.
 - Aviso **antes**: "eles estão se aproximando" + botão "segurar" (evita ovo indesejado).
 - Limite duro: `pets vivos ≤ camas × 2` (berçário conta como cama temporária).
 
+### 10.1 Comercialização de ovos (decisão do criador — 2026-12-05)
+
+Ovos deixam de ser só subproduto da reprodução e viram **bem negociável entre jogadores**
+(moeda do jogo no v1; ver §12). Regras:
+
+| Aspecto | Regra | Por quê |
+|---|---|---|
+| O que é vendido | o **genoma empacotado** (`seed + dna_version + pais`), nunca sprite | determinismo: o comprador renderiza o mesmo bicho (`11-gerador-procedural.md` §2.8) |
+| Onde | vitrine social (aba Amigos → "ovos disponíveis") + Mercado da praça (Fase 2) | descoberta vem da genealogia, não de anúncio pago |
+| Preço | piso = custo de criação (ração consumida na gestação ≈ 120–400); teto dinâmico por raridade esperada e geração | evita dumping e lavagem de moeda |
+| Taxa da casa | **10%** via ledger (`wallet_txn kind='egg_sale'`) | sink de moeda já previsto em `07-auditoria.md` §8.2 |
+| Raridade | **rolada pelo servidor na eclosão**, nunca anunciada como garantida; vitrine mostra a *família*, não o resultado | mantém "sem compra de raridade" (§11.2) intacto |
+| Genealogia na vitrine | card do ovo mostra até **3 gerações** (pais, avós, bisavós) com os arquétipos de temperamento de cada um | é o argumento de venda: "vem de linhagem de Zen + Explorador" |
+| Cooldowns | comprar ovo **não** fura cooldown dos pais do vendedor nem o teto de camas do comprador | sem fazenda de ovos |
+| Reputação | vendedor tem rating (ovos que chocam saudáveis, sem abandono); fraude = ban do mercado | protege P2P |
+| Escrow | pagamento entra em escrow; libera ao chocar, reverte se expirar (§6 de `02-modelo-de-dados.md`) | ovo nunca muda de dono sem transação atômica |
+| Menores | sem compras P2P para contas menores sem autorização parental (`05-seguranca-lgpd.md`) | LGPD/compliance |
+
+**Nunca:** vender ovo com raridade pronta, loot box de ovos, ou ovo por dinheiro real direto
+(o dinheiro real continua só em cosméticos/casas/QoL — D14 do README).
+
 ---
 
 ## 11. Genética e raridade
@@ -270,16 +291,47 @@ raridade) → filhote.
 8 genes contínuos (0–1): tamanho, pelagem, energia, sociabilidade, metabolismo, resistência,
 curiosidade, afinidade. Filho = média dos pais ± mutação (5% por gene, ±0,15).
 
+### 11.1a Herança de temperamento pela árvore genealógica (decisão do criador — 2026-12-05)
+
+O temperamento pré-natal do filhote (que semeia os 4 eixos de personalidade do cérebro LIF —
+`03-cerebro-sync.md` §5 e §9) é calculado no servidor sobre a **closure table `lineage`**
+(`02-modelo-de-dados.md` §3.1), com pesos decaindo por geração:
+
+```text
+temperamento[eixo] =
+    0,50 · média(pais)            # traços observados no fim da vida útil de cada pai/mãe
+  + 0,25 · média(avós)            # depth 2
+  + 0,15 · média(bisavós)         # depth 3
+  + 0,10 · ruído(seed_filho)      # imprevisibilidade controlada (mutação comportamental)
+clamp(0, 1) por eixo; se ancestral morto cedo (< jovem), entra só com peso 0,5×
+```
+
+Pontos de design:
+
+- **Traço observado ≠ genético puro:** usa o histórico real do ancestral (ex.: avó que virou
+  "Carente" por negligência puxa o eixo de estabilidade do neto para baixo). Cuidado e
+  ambiente deixam marca na linhagem — é isso que torna a árvore emocional e dá valor de
+  mercado aos ovos de linhagem (§10.1).
+- **Consanguinidade:** `inbreeding_coef > 0,125` corta o topo das rolagens pela metade
+  (§11.2) **e** amplia o ruído hereditário para 0,25 (linhagens fechadas ficam imprevisíveis).
+- **Heirlooms comportamentais:** arquétipo raro (ex.: Guardião) na árvore dá 8% de chance de
+  "atavismo" — o filhote nasce com viés forte para o arquétipo do ancestral distante,
+  anunciado na vitrine ("puxou o bisavô").
+- **Determinismo:** tudo deriva de `genome.seed` + dados canônicos dos ancestrais; o cliente
+  recebe o temperamento pronto e semeia o brain dormente (nunca recalcula herança local).
+- **Privacidade:** a árvore exibida mostra nome + arquétipo + dono anônimo; nada de dados
+  pessoais de jogadores ancestrais (LGPD).
+
 ### 11.2 Raridade
 
-| Raridade | Base | Bônus máximo | Efeito |
+| Raridade | Base | Bônus máximo | Efeito (VFX = partículas procedurais, dossiê 11 §2.7) |
 |---|---|---|---|
 | Comum | 62,0% | — | cosmético |
-| Incomum | 24,0% | +2 | 1 traço extra |
-| Raro | 9,5% | +3 | 2 traços, VFX |
-| Épico | 3,5% | +4 | 3 traços, cor única |
-| Lendário | 0,9% | +5 | 4 traços, aura |
-| Mítico | 0,1% | +6 | título único, linhagem dourada |
+| Incomum | 24,0% | +2 | 1 traço extra, 1 partícula ocasional |
+| Raro | 9,5% | +3 | 2 traços, faíscas periódicas |
+| Épico | 3,5% | +4 | 3 traços, cor única, faíscas contínuas + rastro |
+| Lendário | 0,9% | +5 | 4 traços, halo + estrelas orbitando |
+| Mítico | 0,1% | +6 | título único, linhagem dourada, halo + fumacinha sutil |
 
 Rolagem no servidor: `peso_final = base × (1 + bônus_diversidade + bônus_cuidado) ×
 (1 − penalidade_endogamia)`, normalizado. Bônus de diversidade: até +25% por ancestrais

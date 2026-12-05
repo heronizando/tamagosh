@@ -106,8 +106,9 @@ aquisição e corrigir antes de investir em marketing.
 | Amizade dono↔pet e pet↔pet | 3 eixos visíveis, decaimento testado |
 | Visitas assíncronas entre casas | visitante não escreve no dono |
 | Reprodução condicional + cortejo | 0,3–0,6 ovo/pet/semana no simulador |
-| Ovos, raridade, genealogia | distribuição de raridade dentro de ±10% |
-| Incubadora própria + aluguel com escrow | ovo nunca muda de dono |
+| Ovos, raridade, genealogia | distribuição de raridade dentro de ±10%; herança de temperamento 3+ gerações testada no simulador (04 §11.1a) |
+| Incubadora própria + aluguel com escrow | ovo nunca muda de dono fora de `egg_sale` |
+| **Venda P2P de ovos** (escrow + taxa 10% + rating) | nenhum caso de duplicação/órfão em `egg_listing`; estorno sempre possível (04 §10.1, 02 §6) |
 | Memoriais e heirloom | linhagem persistente |
 
 ### P5 — Mundo real (20–24 semanas)
@@ -230,7 +231,7 @@ free-to-play; teste A/B no soft launch.
 
 > **Atualização 2026-12-05:** os sprites do protótipo foram reprovados esteticamente ("feinho")
 > e a via principal de pets passou a ser o **gerador procedural** (dossiê 11), na configuração
-> híbrida do §2.6 dele: renderizador paramétrico melhorado primeiro (degraus D1–D5, só código),
+> híbrida do §2.9 dele: renderizador paramétrico melhorado primeiro (degraus D1–D5, só código),
 > atlas autoral depois. **Muitos bichos (~1,9 milhão de combinações nominais, seed única por
 > jogador) são possíveis sem artista**, com custo marginal zero por criatura.
 

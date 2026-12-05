@@ -403,11 +403,52 @@ create table egg (
   hatch_at      timestamptz not null,
   owner_id      uuid not null references app_user(id),
   state         text not null default 'incubating'
-                check (state in ('incubating','ready','hatched','expired')),
+                check (state in ('incubating','ready','listed','escrow',
+                                 'hatched','expired')),
   incubator_id  uuid,
   escrow_until  timestamptz
 );
 
+-- Comercialização P2P de ovos (decisão do criador — 2026-12-05; regras em 04 §10.1).
+-- `rarity` acima passa a ser preenchida **na eclosão** pelo servidor; enquanto o ovo
+-- está à venda, a vitrine mostra apenas genealogia + casca procedural (nunca o resultado).
+create table egg_listing (
+  id           uuid primary key,
+  egg_id       uuid not null unique references egg(id),
+  seller_id    uuid not null references app_user(id),
+  price        bigint not null check (price >= 120),   -- piso = custo de gestação (04 §10.1)
+  fee_bp       integer not null default 1000,          -- taxa da casa: 10% em basis points
+  created_at   timestamptz not null default now(),
+  expires_at   timestamptz not null,                   -- anúncio expira em 7 dias
+  state        text not null default 'open'
+               check (state in ('open','sold','cancelled','expired'))
+);
+create index listing_open on egg_listing (price) where state = 'open';
+
+create table egg_sale (
+  id             uuid primary key,
+  listing_id     uuid not null unique references egg_listing(id),
+  buyer_id       uuid not null references app_user(id),
+  txn_escrow     uuid not null references wallet_txn(id),  -- débito do comprador (hold)
+  txn_settle     uuid,                                     -- crédito vendedor − taxa (ao chocar)
+  txn_refund     uuid,                                     -- estorno (expirou/anulada)
+  settled_at     timestamptz,
+  check (buyer_id <> (select seller_id from egg_listing where id = listing_id))
+);
+```
+
+**Escrow:** `egg.owner_id` nunca muda. O `incubator_rent` só controla quem usa o slot e
+quem recebe a taxa; ao chocar/cancelar/expirar, o ovo volta para `owner_id` automaticamente
+(nenhuma transferência de posse é necessária).
+
+**Venda de ovo:** na compra, `txn_escrow` debita o comprador e segura o valor; `egg.state`
+vai a `escrow` e `egg.owner_id` aponta ao comprador com `escrow_until`. Ao chocar,
+`txn_settle` credita o vendedor menos a taxa (`system:house` → sink); se o ovo expirar ou a
+transação for anulada por fraude, `txn_refund` estorna. Os três passos são transações ACID
+separadas com `idempotency_key` própria — nenhum estado intermediário duplica moeda.
+A liquidação grava também o rating do vendedor (ovo chocou saudável? filhote abandonado?).
+
+```sql
 create table incubator_rent (
   id           uuid primary key,
   incubator_id uuid not null references incubator(id),
@@ -423,9 +464,10 @@ create table incubator_rent (
 );
 ```
 
-**Escrow:** `egg.owner_id` nunca muda. O `incubator_rent` só controla quem usa o slot e
-quem recebe a taxa; ao chocar/cancelar/expirar, o ovo volta para `owner_id` automaticamente
-(nenhuma transferência de posse é necessária).
+**Escrow de incubadora:** `egg.owner_id` nunca muda por causa de aluguel. O `incubator_rent`
+só controla quem usa o slot e quem recebe a taxa; ao chocar/cancelar/expirar, o ovo volta
+para `owner_id` automaticamente (nenhuma transferência de posse é necessária). A venda P2P
+(`egg_sale`) é a única via que muda `owner_id`, sempre atrás do estado `escrow`.
 
 ---
 
@@ -441,7 +483,7 @@ create table wallet (
 
 create table wallet_txn (
   id              uuid primary key,
-  kind            text not null,            -- faucet | purchase | refund | rent | tax
+  kind            text not null,            -- faucet | purchase | refund | rent | tax | egg_sale
   idempotency_key text not null unique,
   status          text not null default 'posted'
                   check (status in ('posted','reversed')),

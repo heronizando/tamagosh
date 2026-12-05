@@ -84,7 +84,7 @@ legítimos para acessibilidade.
 | Saldo não negativo | `check (balance >= 0)` + condição no `update` |
 | Ordem | trava por `user_id`; nunca duas transações concorrentes na mesma carteira |
 | Reconciliação | job diário compara `wallet.balance` com `Σ ledger` e alerta |
-| Limites | compras ≤ 10/min, ≤ 500/dia; transferências P2P desabilitadas no v1 |
+| Limites | compras ≤ 10/min, ≤ 500/dia; transferências P2P livres desabilitadas — única via permitida é a venda de ovo via `egg_sale` com escrow (04 §10.1), nunca repasse direto de moeda |
 | Auditoria | `admin_audit` para toda correção manual; nenhum "grant" sem registro |
 
 **Correção de fraude:** nunca deletar linhas do ledger. Estorno = nova transação

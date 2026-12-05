@@ -20,6 +20,13 @@ adota uma regra única.
 > dossiê 11 §2.5 — contorno, luz fake-3D, curvas, padrões em máscara, rosto expressivo e rig
 > de animação), entregando **muitos bichos via seed única por jogador** sem depender de
 > artista; o atlas autoral (dossiê 11 §4.2) entra depois, sobre o mesmo fenótipo JSON.
+>
+> **Decisões sociais/econômicas (2026-12-05):** (a) **partículas procedurais por raridade**
+> aprovadas como degrau D4½ (estrelas, halo, faíscas, fumacinha leve — dossiê 11 §2.7);
+> (b) **comercialização P2P de ovos** aprovada com escrow, taxa da casa de 10% e vitrine com
+> **árvore genealógica de 3 gerações pesando no temperamento herdado** (dossiês 04 §10.1 e
+> §11.1a, 02 §6, 06 P4). Regra inegociável mantida: raridade nunca é comprada nem anunciada
+> antes de chocar.
 
 ---
 

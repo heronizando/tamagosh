@@ -293,7 +293,7 @@ brain-{petId}.bin
 | Sono do app | snapshot final; brain pausa |
 | Ausência | servidor aplica homeostase; ao voltar, cliente recebe vitais e reaquece o brain por 30 s de simulação acelerada |
 | Morte | brain congelado; snapshot final vai para o memorial |
-| Reprodução | genoma novo = nova seed; **nada** do brain dos pais é herdado (só traços via genoma) |
+| Reprodução | genoma novo = nova seed; **nada** do brain dos pais é herdado diretamente. O servidor semeia os eixos iniciais via herança de temperamento na árvore genealógica (04 §11.1a: pais 50% / avós 25% / bisavós 15% / ruído 10%) — o brain só parte da semente, nunca recalcula herança |
 
 **Decisão:** o cérebro não roda no servidor. Simular 10k cérebros em background custaria
 mais que o jogo inteiro e não muda o gameplay: ausência é regra, não emergência neural.

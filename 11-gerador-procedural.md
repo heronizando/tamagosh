@@ -10,9 +10,16 @@ regras de encaixe + paleta quantizada + validação**. A prova de conceito está
 
 **Decisão do criador (2026-12-05):** a estética dos sprites atuais foi considerada fraca
 ("feinho") e o gerador procedural foi aprovado como via principal. O plano adotado é o
-**híbrido do §2.6**: começar com **renderizador paramétrico melhorado** (zero dependência de
+**híbrido do §2.9**: começar com **renderizador paramétrico melhorado** (zero dependência de
 artista, ganho visual imediato) e migrar para **atlas autoral montado pelo mesmo gerador**
 quando houver arte. A geração é por **seed única por jogador** — cada pet nasce "único".
+
+**Decisão do criador (2026-12-05, complementos):** (a) **partículas procedurais por raridade**
+aprovadas como camada D4½ (§2.7): estrelas, halos, faíscas e fumacinha leve, escalonadas pela
+raridade e nunca compráveis; (b) **ovos comercializáveis** entre jogadores aprovados como
+direção de monetização social (§2.8), com árvore genealógica pesando no temperamento herdado
+(pais, avós, bisavós) — contrato de dados em `02-modelo-de-dados.md` §6 e regras em
+`04-jogo-balanceamento.md` §10–§11.
 
 ![Folha com 24 criaturas geradas](assets/creature-forge-sheet.png)
 
@@ -34,6 +41,7 @@ quando houver arte. A geração é por **seed única por jogador** — cada pet 
 | Olhos | redondo, fenda, sonolento, brilho, heterocromia, grande |
 | Paletas | 10 curadas, 6 tons cada |
 | Crescimento | **ainda não** — o POC mostra o adulto; §5 define os estágios |
+| Partículas por raridade | **aprovado como D4½ (§2.7)** — portar para o POC: halo/estrelas/faíscas/fumaça leve conforme raridade |
 | Validação | bbox, pés no chão, ordem de camadas, sem overflow |
 
 **Números:** 5 planos × 6 orelhas × 5 chifres × 5 asas × 6 caudas × 7 padrões × 6 olhos ×
@@ -107,6 +115,7 @@ cada degrau é cumulativo e nenhum exige desenho manual:
 | **D2 — Geometria curva** | elipses/béziers no lugar de caixas: corpo, cabeça, asas membranáceas com nervuras, patas com 2 segmentos | 2–4 dias | ★★★★ |
 | **D3 — Padrões como máscara** | pintas/listras/barriga/máscara recortadas pelo alpha do corpo, gradientes dithered | 2–3 dias | ★★★ |
 | **D4 — Rosto expressivo** | 6 estilos de olho (redondo, fenda, sonolento, estrela, heterocromia, grande) + boca/sobrancelha por humor | 2–3 dias | ★★★★ (é o que "encanta") |
+| **D4½ — Partículas por raridade** | estrelas, halo, faíscas, fumacinha leve e bolhas, escalonadas pela raridade (§2.7) | 1–2 dias | ★★★☆ (ler raridade sem texto) |
 | **D5 — Rig de animação** | pernas giram em pivôs, asas batem 2 frames, cauda balança 3; 4 direções com espelho | 1 semana | ★★★★★ (vida ao bicho) |
 | **D6 — Atlas autoral** | mesmas sockets/genes, peças desenhadas por humano/IA curada (§4.2) | semanas (arte) | máximo |
 
@@ -114,7 +123,58 @@ cada degrau é cumulativo e nenhum exige desenho manual:
 artista. D5 liga a locomotória lateral (frente/lado enquanto anda). D6 fica para quando houver
 orçamento de arte — o gerador não muda, só a origem da peça.
 
-### 2.6 Caminhos escolhíveis (trade-offs)
+### 2.7 Partículas procedurais por raridade (aprovado 2026-12-05)
+
+Raridade precisa ser **lida visualmente**, não só no rótulo. A camada de VFX é derivada do
+genoma (mesma seed), então é determinística, barata e não exige arte nova:
+
+| Raridade | Efeito | Parâmetros | Orçamento |
+|---|---|---|---|
+| Comum | nenhum | — | 0 |
+| Incomum | 1 partícula ambiente ocasional (bolha/faísca) | 1×/5–8 s, vida 1,5 s | ≤ 1 sprite |
+| Raro | faíscas periódicas + brilho especular mais forte | 3–4 partículas, cadência 3 s | ≤ 4 sprites |
+| Épico | faíscas contínuas leves + rastro ao andar | 6–8 partículas, emissão 12/s | ≤ 8 sprites |
+| Lendário | **halo** (areola) lento + estrelas orbitando 2–3 | halo 1 sprite + 3 estrelas | ≤ 6 sprites |
+| Mítico | halo + estrelas + fumacinha sutil na base | fumaça α ≤ 35%, 4 puff/min | ≤ 10 sprites |
+
+**Regras anti-poluição (inegociáveis):**
+
+1. **Nunca em pets de fundo**: só o pet ativo/foco recebe VFX completo; os demais a 2 Hz e
+   sem VFX (regra já existente em `01-arquitetura.md` §6).
+2. **Fumaça é enevoação, não coluna**: alpha ≤ 35%, sobe ≤ 12 px e some; nada de tapar a
+   silhueta ou o rosto.
+3. **Halo nunca cobre os olhos**: raio ≥ 1,4× a cabeça; se colidir, vira anel elíptico atrás.
+4. **Paleta da partícula vem da paleta do pet** (accent/light) — nada de cor fora do kit.
+5. **Respeito a acessibilidade**: toggle "reduzir movimento" desliga partículas e mantém só
+   o halo estático; modo daltônico troca forma (estrela vs. círculo) em vez de só cor.
+6. **Sem vantagem oculta**: VFX é 100% cosmético; nenhum efeito altera stats ou rolagens.
+
+Implementação: no POC (`forge.py`) são camadas pintadas no mesmo canvas (para a contact sheet
+mostrar); no Unity são `ParticleSystem` mínimos (1–2 emissores/pet, max 10 particles) +
+sprite de halo, ativados por `genome.rarity`. O campo `fx` do DNA (fire/sparkles/bubbles)
+escolhe o *tipo*; a raridade escolhe a *intensidade*. Custo: desprezível (< 1 ms/frame).
+
+### 2.8 Ovos comercializáveis × gerador (aprovado 2026-12-05)
+
+O gerador fecha o ciclo econômico dos ovos: **ovo = genoma empacotado**, não sprite. Quem
+compra um ovo recebe `{seed, dna_version, pais}` e o renderiza localmente — o vendedor não
+transfere imagem nenhuma, e o comprador choca com o mesmo resultado determinístico. Isso dá à
+loja de ovos três produtos naturais:
+
+| Produto | O que é | Por que funciona com procedural |
+|---|---|---|
+| **Ovo de linhagem** | genoma filho de dois pets reais (genealogia visível na casca) | árvore genealógica vira vitrine: "filho de X, neto de Y" |
+| **Ovo misterioso** | seed selada pelo servidor; fenótipo só revela ao chocar | rarity rolada no servidor na eclosão (`03-cerebro-sync.md`: cliente nunca sorteia raridade) |
+| **Ovo de plano raro** | gerador restrito a um body plan/população (ex.: octópode abissal) | variedade é parâmetro do gerador, não item de arte |
+
+Casca do ovo também é procedural: padrão/máscaras herdam 1–2 traços dominantes dos pais
+(pintas da mãe, listra do pai), então **a vitrine mostra a genética antes de nascer**.
+
+Limites que protegem o jogo (detalhados em `04-jogo-balanceamento.md` §10.1): sem venda de
+raridade pronta, cooldowns mantidos, taxa da casa 10% via ledger, e o teto de camas continua
+valendo para quem compra (não dá para virar "fazenda de ovos").
+
+### 2.9 Caminhos escolhíveis (trade-offs)
 
 | Opção | Variedade | Estética | Custo | Risco |
 |---|---|---|---|---|
@@ -259,8 +319,9 @@ O número grande não importa; o que importa é que **as combinações sorteadas
 |---|---|---|
 | POC (feito) | 1 dia | validação da técnica e das imagens |
 | **D1–D4: renderizador melhorado** (§2.5) | **1–2 semanas (só código)** | muitos bichos com estética "pixel art HD", sem artista |
+| **D4½: partículas por raridade** (§2.7) | 1–2 dias | raridade legível sem texto; vitrine de ovos vendável |
 | **D5: rig de animação + 4 direções** | 1 semana | virada lateral ao andar, batida de asa, balanço de cauda |
-| Atlas de asas + orelhas + caudas (artista) | 2–3 semanas | qualidade "bonita" (opção B do §2.6) |
+| Atlas de asas + orelhas + caudas (artista) | 2–3 semanas | qualidade "bonita" (opção B do §2.9) |
 | Atlas de corpos + estágios | 2–3 semanas | crescimento visível |
 | Integração Unity (sockets, cache, animação) | 2 semanas | runtime |
 | Genética (alelos, herança, mutação) | 1–2 semanas | linhagem |
@@ -286,5 +347,5 @@ python tools/creature_forge/forge.py --count 24 --cols 6 --scale 5 --seed 101 `
 
 **O que eu faria agora:** executar D1–D4 no renderizador (§2.5) para elevar a estética sem
 esperar artista, portar o gerador para C# no Unity e só então contratar/autorar o atlas de
-asas (opção B do §2.6). O POC serve como especificação viva: cada peça, socket e regra já está
+asas (opção B do §2.9). O POC serve como especificação viva: cada peça, socket e regra já está
 implementado e pode ser traduzido para `ScriptableObject`.
