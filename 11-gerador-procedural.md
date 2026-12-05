@@ -154,7 +154,7 @@ mostrar); no Unity são `ParticleSystem` mínimos (1–2 emissores/pet, max 10 p
 sprite de halo, ativados por `genome.rarity`. O campo `fx` do DNA (fire/sparkles/bubbles)
 escolhe o *tipo*; a raridade escolhe a *intensidade*. Custo: desprezível (< 1 ms/frame).
 
-**Integração com casa/quintal e clima (decisão 2026-12-05 — 04 §14.1, 03 §3.0a):** as
+**Integração com casa/quintal e clima (decisão 2026-12-05 — 04 §16, 03 §3.0a):** as
 partículas do pet convivem com partículas ambientais da cena, com prioridades fixas para não
 virar poluição visual:
 

@@ -128,6 +128,15 @@ O payload exposto ao cérebro (`wind`, `storm_near` inclusos) passa pelos mesmos
 cliente interpola visualmente entre leituras (nunca "troca de repente"). Chuva forte/tempestade
 também empurra o pet para dentro (§5.1 de `02`) e desliga partículas externas do quintal.
 
+**Sentimentos derivados dos canais (04 §15).** Os ícones animados sobre o pet não são estado
+novo do LIF: cada sentimento é uma função determinística de vitais + canais + clima
+(ex.: `frio = weather=='cold' && !heater_on && zone=='outside'`; `medo = storm_near &&
+axis_caution > 60`). O cliente avalia a cada tick de 30 s com debounce de 10 min; o servidor
+reavalia no tick de ausência e grava `pet_feeling_log` (02 §5). Regras de temperamento
+(§5 abaixo) ajustam limiares — medroso sente medo com tempestade distante, excêntrico sente
+fascínio no lugar. Para o cérebro, sentimento é **saída legível**, nunca entrada: ele não
+"decide ficar triste porque o ícone apareceu" — a seta causal é sempre LIF → vital → ícone.
+
 ### 3.1 Neuromoduladores
 
 | Modulador | Efeito | Faixa |
@@ -203,6 +212,8 @@ message BrainSnapshot {
   bytes  hmac          = 12;  // HMAC-SHA256(device_key, campos 1..11)
   string integrity     = 13;  // token Play Integrity (curto)
   uint32 crc32         = 14;
+  repeated uint32 recent_feelings = 15; // [id, started_tick] × ≤3 (04 §15.1; só p/ reconciliar
+                                        // ausência e telemetria — servidor revalida gatilhos)
 }
 
 message BrainDelta {

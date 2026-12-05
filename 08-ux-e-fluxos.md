@@ -147,6 +147,27 @@ Regras de UX:
   pet volta sozinho se tempestade (momento fofo, nunca punição).
 - Notificações citam o lugar: "ele ficou olhando a chuva da janela", não "status: -5 humor".
 
+### 5.4b Ícones de sentimento (decisão do criador — 2026-12-05)
+
+Catálogo e gatilhos em §15 de `04`; aqui só a camada de UX:
+
+```text
+pet ativo → máx. 2 ícones animados sobre a cabeça (fila por prioridade, fade 2 s)
+toque no ícone → micro-card ("com frio · um cobertor ajuda") → CTA suave, nunca barra numérica
+segurar no pet → drawer "como ele está" com os demais sentimentos + vitais
+visita a casa alheia → só sentimentos owner_only=false (04 §15.1)
+```
+
+- **Regra de ouro:** o balão descreve, nunca cobra. "Com fome" leva ao botão Comida já na
+  bottom bar; nenhum pop-up de alerta, nenhum contador regressivo.
+- **Consistência com partículas:** sentimento forte (medo #8, apaixonado #15) pode emitir
+  partícula ambiente breve (fagulha fria, coraçãozinhos), respeitando o teto visual de D4½
+  (dossiê 11 §2.7) — nunca competir com as partículas de raridade.
+- **Onboarding:** nos primeiros 3 dias, o primeiro aparecimento de cada família de ícone tem
+  tooltip de 1 linha ("isso é tédio — ele quer o quintal"). Depois, silêncio: o jogador aprende.
+- **Acessibilidade:** forma + movimento distintos por família (04 §15.1); alt-text no card;
+  opção "tamanho grande" para os ícones (08 §8).
+
 ### 5.5 Voltar depois de dias
 
 ```text

@@ -82,9 +82,9 @@ deve comentar espontaneamente algo que o pet fez lá fora ("ele foi olhar a chuv
 | Entrega | Aceite |
 |---|---|
 | Backend v1: auth guest/OTP, state, actions, brain sync, ledger-lite | 20 testadores jogando 2 semanas |
-| Idade, digestão real, ausência, morte, memorial | simulação de 90 dias bate as metas (04 §15) |
+| Idade, digestão real, ausência, morte, memorial | simulação de 90 dias bate as metas (04 §17) |
 | Notificações locais + push | aviso chega com app fechado |
-| 20 comidas, 10 móveis, 3 casas | conteúdo sem placeholder |
+| 20 comidas, 10 móveis (expansão de casa funcional — 04 §16.1), ~8 ícones de sentimento (04 §15) | conteúdo sem placeholder |
 | Anti-cheat básico (03 §7) | tentativa de snapshot adulterado é clampada |
 
 **Gate G2:** crash-free ≥ 99%, D7 do beta ≥ 25%, nenhuma duplicação de moeda/ovo em 2
@@ -95,7 +95,7 @@ semanas. Se falhar, não lançar.
 | Entrega | Aceite |
 |---|---|
 | Loja: ícone, screenshots, vídeo 30 s, ficha PT/EN | revisão aprovada |
-| Cosméticos (10), 30 comidas, 20 móveis, 5 casas | compra sandbox OK |
+| Cosméticos (10), 30 comidas, 20 móveis, tiers de casa + loja de expansão (04 §16.1), ~18 ícones de sentimento | compra sandbox OK; sentimento nunca vira alerta de cobrança (08 §5.4b) |
 | LGPD completo (05 §12) | checklist 100% |
 | Tutoriais, onboarding < 90 s | 80% dos testadores entendem sem ajuda |
 | Suporte (FAQ + Discord + e-mail) | resposta < 48 h |
@@ -113,7 +113,7 @@ aquisição e corrigir antes de investir em marketing.
 | Visitas assíncronas entre casas | visitante não escreve no dono |
 | Reprodução condicional + cortejo | 0,3–0,6 ovo/pet/semana no simulador |
 | Ovos, raridade, genealogia | distribuição de raridade dentro de ±10%; herança de temperamento 3+ gerações testada no simulador (04 §11.1a) |
-| Incubadora própria + aluguel com escrow | ovo nunca muda de dono fora de `egg_sale`; vitrine exige slot físico de incubadora (04 §14.1) |
+| Incubadora própria + aluguel com escrow | ovo nunca muda de dono fora de `egg_sale`; vitrine exige slot físico de incubadora (04 §16) |
 | **Venda P2P de ovos** (escrow + taxa 10% + rating) | nenhum caso de duplicação/órfão em `egg_listing`; estorno sempre possível (04 §10.1, 02 §6) |
 | Memoriais e heirloom | linhagem persistente |
 

@@ -32,12 +32,20 @@ adota uma regra única.
 >
 > **Decisões de casa/mundo (2026-12-05):** (a) **tiers de casa** pequeno → médio → mansão,
 > com camas, slots de incubadora e quintal derivados de móveis/template — ovo só entra na
-> vitrine com slot físico de incubadora (04 §14.1, 02 §5.1); (b) **quintal** onde o pet fica
+> vitrine com slot físico de incubadora (04 §16, 02 §5.1); (b) **quintal** onde o pet fica
 > **por escolha própria** (LIF decide dentro/fora; o jogador só alterna a câmera ou abre a
 > porta — 03 §1, 08 §5.4a); (c) **dia/noite pelo relógio real do jogador** (03 §3.0a) e
 > **clima procedural determinístico** por célula geográfica, substituído por Open-Meteo
 > quando há GPS (03 §3.0a, D11/D22). Quintal + dia/noite + clima offline entram na vertical
 > slice P1 (06 §3).
+>
+> **Decisões de leitura emocional e loja (2026-12-05):** (a) **~18 sentimentos com ícone
+> animado sobre o pet** (fome, frio, medo, tédio, saudade, ciúme, orgulho…), derivados dos
+> vitais + LIF + clima, máx. 2 simultâneos, debounce de 10 min, temperamento modula limiares,
+> dono-only para estresse/saudade/dor (04 §15, 03 §3.0a, 02 `feeling_def`/`pet_feeling_log`,
+> UX em 08 §5.4b); (b) **casa sempre começa pequena e a loja vende expansão funcional** —
+> camas extras, geladeiras maiores, armário, incubadora, aquecedor e upgrade de tier linear
+> (04 §16.1). Progressão da casa = progressão do jogador; slots visíveis e moderáveis.
 
 ---
 
@@ -130,8 +138,10 @@ para lançar.
 | D18 | Multi-dispositivo | **1 sessão ativa por conta**; troca de aparelho exige confirmação por e-mail |
 | D19 | Anti-cheat | **Play Integrity + validação de snapshots + autoridade de tempo**; sem ofuscação pesada |
 | D20 | Escopo do v1.0 | Fases 1–2 do GDD (solo + social assíncrono) **sem parques/GPS**; parque é v1.1 |
-| D21 | Casa e quintal | **Tiers pequeno/médio/mansão** com camas, incubadoras e quintal derivados de móveis/template; pet fica dentro/fora **por escolha do LIF**, jogador só alterna câmera ou abre a porta (02 §5.1, 04 §14.1, 08 §5.4a) |
+| D21 | Casa e quintal | **Tiers pequeno/médio/mansão** com camas, incubadoras e quintal derivados de móveis/template; pet fica dentro/fora **por escolha do LIF**, jogador só alterna câmera ou abre a porta (02 §5.1, 04 §16, 08 §5.4a) |
 | D22 | Tempo e clima da cena | **Dia/noite = relógio real do jogador** (4 faixas interpoladas); **clima procedural determinístico por célula+dia** quando sem GPS/offline, Open-Meteo quando com consentimento (03 §3.0a) |
+| D23 | Sentimentos | **~18 estados derivados com ícone animado sobre o pet** (máx. 2 simultâneos, debounce 10 min, temperamento modula limiares; dono-only para estresse/saudade/dor). Saída legível do LIF, nunca entrada (04 §15, 03 §3.0a, 08 §5.4b) |
+| D24 | Loja da casa | **Todos começam na casa pequena**; a loja vende expansão funcional (cama extra, geladeira maior, armário, incubadora, aquecedor) e upgrade de tier linear pequeno→médio→mansão — não casas prontas como cosmético (04 §16.1) |
 
 ### 1.3 Divergências encontradas nos documentos
 

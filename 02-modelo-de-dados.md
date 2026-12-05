@@ -22,13 +22,14 @@ app_user ──┬── auth_identity
            ├── pet ── genome ── lineage
            │    ├── brain_snapshot
            │    ├── pet_location (dentro/fora — escolha do pet)
+           │    ├── pet_feeling_log (sentimentos, 04 §15)
            │    ├── pet_event
            │    ├── diet_log
            │    ├── friendship (pet↔pet)
            │    └── egg ── incubator_rent
            ├── memorial
            └── notification
-content: item_def, food_def, food_instance, weather_cache, feature_flag
+content: item_def, food_def, feeling_def, food_instance, weather_cache, feature_flag
 ```
 
 ---
@@ -342,6 +343,30 @@ create table incubator (
   speed    numeric(3,2) not null default 1.00 check (speed between 0.5 and 3)
 );
 
+-- Sentimentos derivados (04 §15): gatilho é reavaliado no tick de ausência; o ícone é
+-- animação local do cliente. Máx. 2 ativos por pet na cena (prioridade = intensidade×urgência).
+create table feeling_def (
+  id              text primary key,        -- 'hungry','scared','cold','lonely',... (~18, 04 §15.2)
+  family          text not null check (family in ('vital','climate','social','health','mood')),
+  trigger_sql     text not null,           -- expressão sobre vitais/LIF: 'satiety < 30'
+  min_duration_s  integer not null default 600,   -- debounce: só aparece após 10 min contínuos
+  priority        smallint not null,
+  owner_only      boolean not null default false, -- estresse/saudade/dor não vazam em visita
+  temper_mod      jsonb not null default '{}'::jsonb, -- {'medroso':{'threshold':-10}} — 03 §5
+  content_version integer not null
+);
+
+-- Últimos eventos por pet (reconciliação de ausência + telemetria; não é estado quente)
+create table pet_feeling_log (
+  pet_id     uuid not null references pet(id) on delete cascade,
+  feeling_id text not null references feeling_def(id),
+  started_at timestamptz not null,
+  ended_at   timestamptz,                 -- null = ainda ativo
+  intensity  smallint check (intensity between 0 and 100),
+  primary key (pet_id, feeling_id, started_at)
+);
+create index pet_feeling_active on pet_feeling_log (pet_id) where ended_at is null;
+
 -- quintal: extensão da casa (decisão do criador — 2026-12-05). A casa tem 1 quintal;
 -- o tamanho vem do template (casa_pequeno=8 tiles, medio=16, mansao=32 de largura).
 create table yard (
@@ -469,7 +494,7 @@ create table egg_listing (
 -- E3 leilões: egg_listing.kind in ('fixed','auction') + tabela egg_bid com anti-sniping;
 -- E9 garantia: egg_sale.txn_partial_refund + janela hatch_health_window (48h);
 -- E1 casca: shell_visual jsonb derivado do hash do genome (não armazenar — recomputável).
--- Regra de vitrine (04 §14.1): só listar ovo com incubator_slot_id NOT NULL — o slot físico
+-- Regra de vitrine (04 §16): só listar ovo com incubator_slot_id NOT NULL — o slot físico
 -- na casa do vendedor é pré-condição do anúncio (check no serviço, não no schema).
 create index listing_open on egg_listing (price) where state = 'open';
 

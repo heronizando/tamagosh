@@ -1,7 +1,7 @@
 # 04 — Jogo, Loop e Balanceamento
 
 **Objetivo:** transformar a visão do GDD em números jogáveis, calibráveis e testáveis por
-uma pessoa. Todo número aqui é **ponto de partida**, não verdade: o simulador do §13 é quem
+uma pessoa. Todo número aqui é **ponto de partida**, não verdade: o simulador do §17 é quem
 decide. Unidade de tempo: **hora real** (sem aceleração em produção).
 
 ---
@@ -435,9 +435,75 @@ jogador ativo`; se subir > 20% em 30 dias, aumenta sumidouro (evento, cosmético
 | Carregando | +comfort |
 | Chacoalhar | +estresse (−5 humor) |
 
-### 14.1 Casa, quintal e dia/noite (decisão do criador — 2026-12-05)
+## 15. Sentimentos e ícones animados (decisão do criador — 2026-12-05)
 
-**Tiers de casa** (progressão principal de conforto e capacidade — schema em §5.1 de `02`):
+Os vitais (§3) são a **física interna**; os sentimentos são a **camada de leitura** — estados
+derivados, com nome, gatilho e um **ícone animado sobre o pet**. Nada de barras novas: o
+jogador lê o bicho, não o dashboard.
+
+### 15.1 Regras de exibição
+
+- **Máx. 2 ícones simultâneos** sobre o pet (prioridade = intensidade × urgência); o resto
+  fica no perfil/drawer. Tela limpa > HUD completo.
+- **Sempre visível:** humor básico (cauda do LIF), sono (Zzz), fome ≥ 70, frio/calor, medo,
+  doente, animado, solitário.
+- **Só para o dono:** estresse alto, saudade, dor. Não vazam para visitas (privacidade
+  emocional do pet alheio).
+- **Intensidade por animação, não por número:** o ícone treme/pulsa/friza conforme a
+  magnitude; nenhum texto numérico no balão.
+- **Debounce:** sentimento só aparece após **≥ 10 min contínuos** no gatilho (evita flicker
+  por ruído do LIF) e some com fade de 2 s. Derivado no cliente; snapshot guarda só os
+  últimos 3 eventos (`recent_feelings`) para reconciliação de ausência.
+- **Acessibilidade:** forma distinta por família (contorno, preenchimento, movimento) +
+  alt-text — nunca depender só de cor (08 §8).
+
+### 15.2 Catálogo inicial (~18)
+
+| # | Sentimento | Gatilho (derivado) | Ícone animado | Duração | Tempera |
+|---|---|---|---|---|---|
+| 1 | Com fome | saciedade < 30 | prato tremendo | até comer | — |
+| 2 | Saciado / feliz | saciedade > 80 e estresse < 30 | coração pulsando suave | 1 h | +humor |
+| 3 | Cansado | energia < 40 acordado | olhinho caindo (½ Zzz) | até dormir | — |
+| 4 | Dormindo | estado `sleeping` | Zzz flutuando em loop | contínuo | −estresse |
+| 5 | Entediado | boredom LIF alto, sem interação | suspiro com nuvenzinha | 2 h | busca quintal |
+| 6 | Animado / brincalhão | energia > 80 e humor alto | estrela saltitante | 1 h | +amizade |
+| 7 | Estressado | estresse > 60 | gotas de suor + zigue-zague | contínuo | vê comportamento |
+| 8 | Com medo | trovão, tempestade, predador, queda | escudo/tremor | evento ± 10 min | medroso: mais forte |
+| 9 | Com frio | clima frio sem cobertor/aquecedor | floco de neve azul | contínuo | busca cama/lareira |
+| 10 | Com calor | clima calor, energia alta fora | sol pingando | contínuo | busca sombra/água |
+| 11 | Doente | saúde < 70 ou digestão falhou | termômetro esverdeado | contínuo | só dono |
+| 12 | Indigesto | overfeed/comida estragada | redemoinho na barriga | 2–4 h | recusa comida |
+| 13 | Solitário | solidão > 12 h sem contato | fantasma abraçando próprio rabo | contínuo | +estresse |
+| 14 | Com saudade | dono ausente > 24 h | envelope/cartinha flutuando | até retorno | notificação |
+| 15 | Apaixonado | cortejo ativo com outro pet | 2 corações orbitando | sessão | habilita cruzamento |
+| 16 | Maternal/Paternal | cuidando de filhote nas últimas 24 h | ninho pequeno | contínuo | protege ninhada |
+| 17 | Curioso | `want_outside` novo, cheirou item | ponto de interrogação quicando | 10–30 min | excêntrico: mais frequente |
+| 18 | Orgulhoso | subiu de estágio ou venceu mini-game | medalha girando | 24 h | boost leve de humor |
+
+Variação por temperamento (eixos de `03` §5): **medroso** dispara #8 com limiar menor;
+**excêntrico** transforma chuva/tempestade em fascínio (#6 em vez de #8); **carente** antecipa
+#13/#14; **caseiro** raramente mostra #17. O mesmo gatilho pode render ícones opostos — é a
+assinatura de personalidade, não bug.
+
+### 15.3 Custo e implementação
+
+Ícones vêm do **mesmo atlas procedural** dos pets (dossiê 11 §2.5, degrau D2/D3): ~18 sprites
+de 16×16 px com 2–4 frames cada, gerados pelo forge e tintáveis por paleta. No Unity: um
+`FeelingsLayer` acima do pet, fila de prioridade, animação via `SpriteAnimation` simples +
+squash/stretch — orçamento de performance já coberto em `01` §3.5 (< 1 draw call extra por
+pet com atlas compartilhado).
+
+---
+
+## 16. Casa, quintal e dia/noite (decisão do criador — 2026-12-05)
+
+### 16.1 Tiers e loja de expansão (decisão do criador — 2026-12-05)
+
+**Todos começam com a casa pequena.** A loja vende **espaço/expansão**, não casas inteiras
+como cosmético: upgrade de tier + itens funcionais que aumentam slots (cama extra, geladeira
+maior, armário, incubadora). Progressão da casa = progressão do jogador.
+
+**Tiers de casa** (schema em §5.1 de `02`):
 
 | Tier | Camas | Pets vivos | Slots de incubadora | Quintal | Preço alvo |
 |---|---|---|---|---|---|
@@ -445,13 +511,27 @@ jogador ativo`; se subir > 20% em 30 dias, aumenta sumidouro (evento, cosmético
 | Casa média | 4 | 8 | 1–2 | 16 tiles | 2.000–4.000 moedas ou IAP (D14) |
 | Mansão | 6–8 | 12–16 | 2–3 (incubadoras grandes) | 32 tiles + fonte | 6.000–8.000 ou IAP premium |
 
-- **Cama = teto de pets** (`pets ≤ camas × 2`, C5 de §18) e cama extra é item comprável — a
+- **Cama = teto de pets** (`pets ≤ camas × 2`, C5 de §20) e cama extra é item comprável — a
   casa é o maior sink de progressão do jogo, exatamente como planejado em §12.2.
 - **Ovo comercializável exige slot físico**: sem incubadora com slot livre, o ovo não entra na
   vitrine (§10.1). Isso amarra a economia P2P ao espaço da casa: criar uma "fazenda de ovos"
   significa investir em mansão + incubadoras, que são itens finitos e visíveis — mais fácil
   de moderar do que um número escondido num campo.
 - **Geladeira/freezer = teto de comida** (já era regra §5); casa maior comporta freezer maior.
+
+**Loja de expansão (itens funcionais, não cosméticos):**
+
+| Item | Efeito | Faixa de preço (moedas) | Limite |
+|---|---|---|---|
+| Cama extra | +1 cama → +2 pets (teto `camas × 2`, C5 de §20) | 400–900 | ≤ max_beds do tier |
+| Geladeira pequena/média/grande | slots de comida 7/14/24 | 300 / 800 / 1.800 | 1 por tier de casa |
+| Armário | +cosméticos/ração seca (storage secundário) | 250–600 | 2 |
+| Incubadora básica/de luxo | +1/+2 slots de ovo comercializável; luxo −25% tempo | 1.200 / 3.500 | ≤ slots do tier (§16.1) |
+| Aquecedor / ventilador | anula os ícones de frio/calor (#9/#10 de §15) quando ligado | 200–400 | 1 |
+| Upgrade de tier | pequeno→médio→mansão (move itens, BFS preservado) | 2.000–4.000 / 6.000–8.000 ou IAP (D14) | linear, sem pular tier |
+
+Regra anti-inflação: incubadoras e camas têm `max_per_house` por tier — a mansão é o único
+caminho para "fazenda" grande, e ela é visível/moderável (decisão de 2026-12-05 sobre vitrine).
 
 **Dentro vs. fora — escolha do pet, câmera do jogador:**
 
@@ -478,7 +558,7 @@ de raridade de §2.7 de `11`) no cliente.
 
 ---
 
-## 15. Balanceamento: simulador e metas
+## 17. Balanceamento: simulador e metas
 
 **Antes de calibrar no jogo**, rodar um simulador headless (C# console ou Python) com os
 mesmos parâmetros em JSON:
@@ -503,7 +583,7 @@ Gate: nenhuma fase vai para a loja sem o simulador rodar 3 cenários e o relató
 
 ---
 
-## 16. Telemetria mínima
+## 18. Telemetria mínima
 
 `session_start/end`, `pet_action`, `feed`, `freezer_store`, `stage_up`, `death`, `egg`,
 `hatch`, `purchase`, `absence_return`, `notification_open`, `park_enter`, `gym_join`,
@@ -513,13 +593,14 @@ Cada evento com `pet_id`, `day_index`, `coins`, `stage`, `personality_axes`. Sem
 
 ---
 
-## 17. Conteúdo de lançamento
+## 19. Conteúdo de lançamento
 
 | Tipo | Quantidade | Observação |
 |---|---|---|
 | Comidas | 30 | §4.4 |
-| Móveis | 20 | cama, freezer, incubadora, academia, computador, comfort, decoração |
-| Casas | 5 | 1 inicial (2 camas), 2 médias (4), 2 grandes (6–8) |
+| Móveis | 20 | cama, geladeira (3 tamanhos), armário, incubadora (2), aquecedor/ventilador, academia, computador, comfort, decoração — §16.1 |
+| Casas | 3 tiers | pequeno (inicial, todos começam aqui) → médio → mansão; upgrade linear na loja (§16.1) |
+| Ícones de sentimento | ~18 × 2–4 frames | gerados pelo forge no mesmo atlas dos pets (§15.3) |
 | Temas de tileset | 3 | Sprout Lands, Serene Village, Modern Interiors (licenciados) |
 | Eventos sazonais | 4 | um por estação, 2 semanas cada |
 
@@ -528,7 +609,7 @@ novidade se cada uma tiver efeito e personalidade próprios.
 
 ---
 
-## 18. Perguntas em aberto
+## 20. Perguntas em aberto
 
 | # | Questão | Recomendação |
 |---|---|---|

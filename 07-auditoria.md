@@ -1,7 +1,7 @@
 # 07 — Respostas da Auditoria (GDD §12)
 
 Respostas curtas, com números e o *trade-off* de cada uma. Onde a resposta depende de
-calibração, o número é ponto de partida do simulador (04 §15), não dogma.
+calibração, o número é ponto de partida do simulador (04 §17), não dogma.
 
 ---
 
