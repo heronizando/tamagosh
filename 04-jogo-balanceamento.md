@@ -149,7 +149,7 @@ versionado; cliente e servidor leem o mesmo arquivo.
 
 ---
 
-## 5. Freezer
+## 5. Freezer — [v1.0]
 
 - Comum: **7 slots** (1 por dia da semana); upgrades 14 e 21.
 - Comida guardada não estraga (freezer), mas **perde 10% de humor** após 7 dias (congelado).
@@ -159,7 +159,7 @@ versionado; cliente e servidor leem o mesmo arquivo.
 
 ---
 
-## 6. Ciclo de vida
+## 6. Ciclo de vida — [v1.0]
 
 | Estágio | Duração real | Comportamento | Mecânica |
 |---|---|---|---|
@@ -186,7 +186,7 @@ versionado; cliente e servidor leem o mesmo arquivo.
 
 ---
 
-## 7. Ausência do jogador
+## 7. Ausência do jogador — [v1.0]
 
 Autonomia = quantas horas o pet "se vira" antes de a saúde começar a cair.
 
@@ -218,7 +218,7 @@ carente (36 h), a escada inteira comprime proporcionalmente.
 
 ---
 
-## 7a. Escada de negligência — "fugiu" antes de "morreu" (revisão D6+D9 — 2026-12-06)
+## 7a. Escada de negligência — "fugiu" antes de "morreu" (revisão D6+D9 — 2026-12-06) — [v1.0]
 
 A escada de §7 descreve o que o pet *sente*; esta seção define o que acontece com o *vínculo*
 quando a ausência ultrapassa a autonomia. Regra central: **perda narrativa, não perda de
@@ -249,7 +249,7 @@ Detalhes de regra:
 
 ---
 
-## 8. Morte, memorial e luto
+## 8. Morte, memorial e luto — [v1.0; doenças transmissíveis no §8.7 → P4]
 
 *(Seção expandida na revisão de 2026-12-06: antes havia só a política de memorial; as
 condições viviam em §3.2/§7 com uma contradição lógica entre eles. Agora §3.2 é o resumo
@@ -419,7 +419,7 @@ Regras transversais:
 
 ---
 
-## 9. Amizade
+## 9. Amizade — [v1.0]
 
 ### 9.1 Dono ↔ pet
 
@@ -459,7 +459,7 @@ mas não precisa autorizá-la. Isso é o "ecossistema" do GDD sem microgestão.
 
 ---
 
-## 10. Reprodução
+## 10. Reprodução — [acasalamento v1.0; vitrine/escrow P2P → P4; melhorias E3–E10 → backlog]
 
 Condições (todas, verificadas no servidor):
 
@@ -521,7 +521,7 @@ mercado antes de abrir a vitrine) → E3/E6/E7/E9 (Fase 2) → E10 só com traç
 
 ---
 
-## 11. Genética e raridade
+## 11. Genética e raridade — [v1.0]
 
 ### 11.1 Genes
 
@@ -578,7 +578,7 @@ distintos; cuidado: até +15%; endogamia > 0,125: topo cortado pela metade.
 
 ---
 
-## 12. Economia
+## 12. Economia — [v1.0]
 
 ### 12.0 Balanço diário: fontes × pias (plano v1.1, item 7)
 
@@ -642,7 +642,7 @@ jogador ativo`; se subir > 20% em 30 dias, aumenta sumidouro (evento, cosmético
 
 ---
 
-## 13. Parques e academias (Fase 5)
+## 13. Parques e academias (Fase 5) — [P5 — não é v1.0]
 
 - **Parque Nacional Unificado** por região (shard), instância de 40 jogadores, 12 vagas
   comerciais por instância.
@@ -660,7 +660,7 @@ jogador ativo`; se subir > 20% em 30 dias, aumenta sumidouro (evento, cosmético
 
 ---
 
-## 14. Clima e sensores no gameplay
+## 14. Clima e sensores no gameplay — [sensores v1.0; clima procedural completo → P4]
 
 | Condição | Efeito |
 |---|---|
@@ -678,7 +678,7 @@ jogador ativo`; se subir > 20% em 30 dias, aumenta sumidouro (evento, cosmético
 | Carregando | +comfort |
 | Chacoalhar | +estresse (−5 humor) |
 
-## 15. Sentimentos e ícones animados (decisão do criador — 2026-12-05)
+## 15. Sentimentos e ícones animados (decisão do criador — 2026-12-05) — [núcleo v1.0; catálogo ~18 completo → P4]
 
 Os vitais (§3) são a **física interna**; os sentimentos são a **camada de leitura** — estados
 derivados, com nome, gatilho e um **ícone animado sobre o pet**. Nada de barras novas: o
@@ -738,7 +738,7 @@ pet com atlas compartilhado).
 
 ---
 
-## 16. Casa, quintal e dia/noite (decisão do criador — 2026-12-05)
+## 16. Casa, quintal e dia/noite (decisão do criador — 2026-12-05) — [casa pequena + quintal v1.0; tiers mansão/expansões loja → P4]
 
 ### 16.1 Tiers e loja de expansão (decisão do criador — 2026-12-05)
 
@@ -801,7 +801,7 @@ de raridade de §2.7 de `11`) no cliente.
 
 ---
 
-## 17. Balanceamento: simulador e metas
+## 17. Balanceamento: simulador e metas — [ferramenta — P1/P2]
 
 **Antes de calibrar no jogo**, rodar um simulador headless (C# console ou Python) com os
 mesmos parâmetros em JSON:
@@ -826,7 +826,7 @@ Gate: nenhuma fase vai para a loja sem o simulador rodar 3 cenários e o relató
 
 ---
 
-## 18. Telemetria mínima
+## 18. Telemetria mínima — [v1.0]
 
 `session_start/end`, `pet_action`, `feed`, `freezer_store`, `stage_up`, `death`, `egg`,
 `hatch`, `purchase`, `absence_return`, `notification_open`, `park_enter`, `gym_join`,
@@ -851,9 +851,23 @@ Funil canônico: `install → ftue_start → hatch → name_set → first_feed �
 Proxy agregado de legibilidade = média ponderada dos 3 primeiros sinais; se cair < meta por
 7 dias seguidos em versão nova, o release é considerado regressão de UX (gate de rollback).
 
+### 18.2 Par de eventos pareados + protocolo cego versionado (v1.2 P0.5)
+
+§18.1 mede só comida. Para medir legibilidade **de forma geral**, todo evento do
+BehaviorDirector (docs/02 §4) emite par:
+
+- `pet_expressed_need {need_type, stage, valence}` — no instante da expressão (≤ 2 s do gatilho interno);
+- `player_responded {need_type, latency_s, action}` — quando uma ação do jogador satisfaz aquela necessidade (pareamento por `need_type` + janela de 5 min; sem match dentro da janela = não atendida).
+
+Métrica de produto única e agregável: **% de necessidades expressas atendidas em ≤ 30 s**.
+Painel ao lado de D1/D7/D30. Interpretação obrigatória: se a taxa cair, o problema é
+**expressão** (diretor/sprite/ícone), não o cérebro — proibir "soluções" que adicionem
+neurônios antes de auditar o pipeline docs/02. Protocolo de teste cego (n, roteiro,
+critério de decisão) versionado em `docs/04-ab-testes-cegos.md`, substituindo o G1 informal.
+
 ---
 
-## 19. Conteúdo de lançamento
+## 19. Conteúdo de lançamento — [v1.0]
 
 | Tipo | Quantidade | Observação |
 |---|---|---|
@@ -922,7 +936,7 @@ irmãos. Cada linha aponta onde vive a regra:
 
 ---
 
-## 22. Moderação e proteção social (decisão nesta revisão — 2026-12-05)
+## 22. Moderação e proteção social (decisão nesta revisão — 2026-12-05) — [filtro de nomes v1.0; §§22.2–22.3 mercado/colusão → P4; §22.4 visitas → P5]
 
 O jogo tem três superfícies onde jogadores escrevem ou trocam valor: nomes, mercado P2P e
 visitas à casa. Nenhuma pode ficar sem regra.
@@ -963,7 +977,7 @@ visitas à casa. Nenhuma pode ficar sem regra.
 
 ---
 
-## 23. Áudio e háptica (decisão nesta revisão — 2026-12-05)
+## 23. Áudio e háptica (decisão nesta revisão — 2026-12-05) — [voz procedural v1.0 (P0.4); pacote ambiente/háptica → P4]
 
 Feeling "vivo" depende tanto de som quanto de sprite; estava ausente do dossiê inteiro.
 
@@ -980,7 +994,7 @@ Feeling "vivo" depende tanto de som quanto de sprite; estava ausente do dossiê 
 
 ---
 
-## 24. Parque Nacional — regras de mundo (revisão de lacunas — 2026-12-05)
+## 24. Parque Nacional — regras de mundo (revisão de lacunas — 2026-12-05) — [P5 — NÃO é v1.0 nem P4; especificação antecipada por pedido do criador, implementação só com retenção validada]
 
 §13 cobre economia/anti-monopólio; esta seção fecha o que faltava para o parque ser jogável:
 biomas, pets soltos, comunicação e segurança física.

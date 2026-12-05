@@ -30,7 +30,7 @@ versionado (`brain_topology_v1.json`), não de uma matriz densa 470×470 (883 KB
 
 | Grupo | Populações | Neurônios/pop | Total |
 |---|---|---|---|
-| Relé sensorial | 30 canais | 1 | **30** |
+| Relé sensorial | 30 slots (27 ativos na topologia v2 — §3†) | 1 | **30** |
 | Interneurônios | 10 | 22 | **220** |
 | Motores | 15 | 12 | **180** |
 | Neuromoduladores | 4 | 10 | **40** |
@@ -86,9 +86,13 @@ Medição obrigatória em **Moto G 2022** e **Galaxy A15**; se estourar, reduzir
 
 ---
 
-## 3. Os 30 canais
+## 3. Os canais (topologia v2 — 27 ativos)
 
-O `TamagoshBrain` atual tem 12; a Fase 1 implementa 30, agrupados:
+O `TamagoshBrain` atual tem 12; a Fase 1 implementa **27 canais ativos** (v1.2 P0.2: com o
+corte de `compass_delta` e `pressure_delta` decidido abaixo, a topologia dá bump para
+`brain_topology_v2.json` — **canal é topologia, não UI**; os slots físicos permanecem 30 na
+matriz, os dois cortados ficam pinados em 0/peso 0 por compatibilidade de snapshot).
+Agrupados:
 
 | Grupo | Canais | Fonte |
 |---|---|---|
@@ -392,7 +396,7 @@ mais que o jogo inteiro e não muda o gameplay: ausência é regra, não emergê
 
 | Teste | Critério |
 |---|---|
-| Determinismo | mesmo seed + mesmos estímulos → mesmas taxas motoras (tolerância 0) |
+| Determinismo | Escopo explícito (v1.2 P0.2): **mesma build + mesma arquitetura (ARM↔ARM, x86↔x86) + mesma seed + mesmos estímulos → taxas motoras dentro de ε = 1e-3 por tick acumulado ≤ 24 h** (float LIF diverge ARM↔x86; não há promessa de replay entre plataformas). Golden seeds versionados **por arquitetura** (`golden-{arch}-v{n}.json`). Alternativa só se o gate exigir: Q16.16 na membrana. Anti-cheat continua validando **bounds**, não replay (§6.1) |
 | Estabilidade | 24 h de simulação acelerada sem NaN, sem saturação de pesos |
 | Sensibilidade | escuro → `Drowse` sobe; carinho → `Cheer`/`Settle` sobem |
 | Fome | fome > 80 por 2 h → `Frustration` sobe e muda humor |

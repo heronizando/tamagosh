@@ -1,4 +1,4 @@
-# 01b — Core Loop (o que o jogador faz momento a momento)
+# docs/01 — Core Loop (o que o jogador faz momento a momento)
 
 **Status:** decisão do criador — 2026-12-06 (plano v1.1, Bloco 0.6). Complementa o loop
 abstrato de `04` §1 com o contrato de experiência em três escalas de tempo. Se uma feature

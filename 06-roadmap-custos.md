@@ -99,8 +99,7 @@ deve comentar espontaneamente algo que o pet fez lá fora ("ele foi olhar a chuv
 | 20 comidas, 10 móveis (expansão de casa funcional — 04 §16.1), ~8 ícones de sentimento (04 §15) | conteúdo sem placeholder |
 | Anti-cheat básico (03 §7) | tentativa de snapshot adulterado é clampada |
 
-**Gate G2:** crash-free ≥ 99%, D7 do beta ≥ 25%, nenhuma duplicação de moeda/ovo em 2
-semanas. Se falhar, não lançar.
+**Gate G2:** crash-free ≥ 99%, D7 do beta ≥ 25%, **voz procedural no build** (dono reconhece o próprio bicho só pelo som entre 5, ≥ 60% — v1.2 P0.4; sem isso G2 mede um beta mudo), nenhuma duplicação de moeda/ovo em 2 semanas. Se falhar, não lançar.
 
 ### P3 — Soft launch BR (8 semanas)
 
@@ -114,6 +113,7 @@ semanas. Se falhar, não lançar.
 | Tutoriais, onboarding < 90 s | 80% dos testadores entendem sem ajuda |
 | Suporte (FAQ + Discord + e-mail) | resposta < 48 h |
 | Analytics de funil + economia | painel diário |
+| **Cartão compartilhável (v1.2 P0.6 — `docs/05-cartao-compartilhavel.md`):** PNG via PixelSpriteAssembler + share sheet nativo; é a feature que produz a aquisição orgânica barata que §5.4 assume mas não especificava | geração < 1 s; ≥ 5% dos ativos compartilham na 1ª semana |
 
 **Gate G3 (kill criteria):** após 4 semanas e ≥ 1.000 instalações: **D1 < 30%** ou
 **D7 < 10%** ou **crash-free < 98%** ou **> 5% das avaliações reclamam de morte** → pausar
@@ -174,6 +174,19 @@ P3                                                                        ██
 
 Com folga de 20%: **~2.100 h** até 2.0. Em 25 h/semana, **~19 meses**.
 
+**Nota de re-estimação (auditoria de escopo — 2026-12-07):** a tabela acima foi medida
+contra o escopo pré-expansão (antes das rodadas de casa/quintal, doenças+vet, mercado P2P
+com escrow, parque com bioma/shards e moderação). Desde então entraram sistemas que **não
+estão nas horas de P1–P3**: clima procedural completo, tiers de casa + loja de expansão,
+catálogo ~18 sentimentos, doenças transmissíveis + veterinário, vitrine/escrow de ovos,
+parque (bioma real, PostGIS, shards Colyseus), chat escalonado e pipeline de moderação.
+Cada um desses recebeu tag de fase em 04 (v1.0 / P4 / P5 / backlog) na coluna do título.
+Re-estimativa honesta com esse conteúdo todo: **P4 ≈ 24–28 semanas (~600 h)** e
+**P5 ≈ 32–40 semanas (~800 h)**, levando o total até 2.0 para **~24–30 meses**, não 19.
+O v1.0 (P0–P3) continua em ~5 meses **porque** o corte foi feito: nada de P4/P5 entra no
+launch. Regra permanente: se uma feature nova aparecer sem tag de fase, ela está proibida
+de entrar em sprint até ser estimada aqui — e estimar significa cortar algo, não somar.
+
 ---
 
 ## 5. Custos
@@ -185,7 +198,7 @@ Com folga de 20%: **~2.100 h** até 2.0. Em 25 h/semana, **~19 meses**.
 | Play Console | **US$ 25** (uma vez) | P3 |
 | Domínio `.com` / `.com.br` | R$ 40–60/ano | P0 |
 | Tilesets (Sprout Lands, Serene Village) | R$ 150–500 | P1 |
-| Pacote de áudio | R$ 100–300 | P3 |
+| Pacote de áudio | R$ 100–300 | P3 — cobre **UI/ambiente apenas**; a voz do pet é procedural por genoma e entra no P2 (v1.2 P0.4), não depende deste pacote |
 | Fonte licenciada (se pixel font) | R$ 0–200 | P3 |
 | Revisão jurídica LGPD/termos | R$ 800–2.500 | P3 |
 | Contador (MEI/Simples) | R$ 100–200/mês | P3 |
@@ -318,7 +331,7 @@ a aposta principal.
 | 2 | Travar paisagem; canvas 1280×720 match 1; safe area; testar 3 aparelhos |
 | 3 | GameCI: build AAB assinado + Sentry + PostHog |
 | 4 | `SaveService` (SQLite + migração) e formato `.bin` com CRC |
-| 5 | Port do brain para 470 neurônios + teste de determinismo |
+| 5 | **Gate A/B cego 144 vs 470 (docs/04, v1.2 P0.3)** — só se 470 ganhar perceptivelmente: port do brain + teste de determinismo; senão: congelar 144 e seguir |
 | 6–7 | 10 comidas + 5 móveis em JSON com schema validado |
 | 8 | Simulador de balanceamento (headless) rodando 10k pets |
 | 9–10 | Loop de fome/energia/estresse integrado ao brain |

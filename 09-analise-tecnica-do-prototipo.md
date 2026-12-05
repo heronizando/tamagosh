@@ -420,7 +420,7 @@ sugere. O protótipo prova **direção de arte e viabilidade visual**, não os s
 | B5 | Colisão por AABB/tilemap e y-sort | pet não atravessa parede/cama |
 | B6 | HUD com barras de fome/energia/felicidade, sem JSON | jogador entende o pet sem debug |
 | B7 | Unificar PPU (ex.: 32 px/unidade) e remover squash do interior | pixel quadrado e coerente |
-| B8 | Sensores: luz → sono, barômetro → humor, passos → energia | 3 canais reais |
+| B8 | Sensores: luz → sono, bateria → cansaço, acelerômetro → brincar (passos opt-in) | 3 canais reais; barômetro/bússola cortados no v1 (v1.2 P0.2; topologia v2 — 03 §3†) |
 
 **Critério de parada:** se o pet não "morrer de fome" em 30 h de jogo real e não sobreviver a
 um kill/restart no mesmo estado, não é Tamagosh — é demo.
