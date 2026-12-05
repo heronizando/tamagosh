@@ -1,4 +1,4 @@
-# 02b — Behavior Director (camada de legibilidade por cima do LIF)
+# docs/02 — Behavior Director (camada de legibilidade por cima do LIF)
 
 **Status:** decisão do criador — 2026-12-06 (plano v1.1, Bloco 0.7). Parceiro de
 `docs/01-core-loop.md`: o core loop promete leitura emocional em ≤ 2 s; este doc especifica
@@ -84,7 +84,7 @@ potencial: semanas.
 - **Custo de animação:** cada linha do §3 é trabalho de arte. Mitigação: tabela v1 limitada
   a 8 linhas; resto entra por demanda de telemetria.
 
-## 6. Métricas de legibilidade em produção (plano v1.1, item 8)
+## 7. Métricas de legibilidade em produção (plano v1.1, item 8)
 
 Os testes cegos do §5 validam o design; a manutenção da legibilidade é medida em produção
 via proxy operacional definido em **04 §18.1** (`ask_food → feed ≤ 30 s ≥ 75%`, interação

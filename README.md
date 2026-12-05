@@ -9,7 +9,7 @@
 > identificadores internos congelados (P0.1), correção das contradições minSdk/determinismo/
 > sensores (P0.2), gate A/B antes do port neural (P0.3), voz procedural antecipada p/ P2
 > (P0.4), métrica de legibilidade em produção (P0.5), cartão compartilhável formalizado
-> (`docs/05`, entra no P3 — P0.6), throttle de render (P0.7) e higiene de repo (P1).
+> (`docs/05-cartao-compartilhavel.md`, entra no P3 — P0.6), throttle de render (P0.7) e higiene de repo (P1).
 > Detalhes em §1.11.
 >
 > **Rebrand (2026-12-06, D15):** o produto passa de *Tamagosh* para **Mirim**. "Tamagosh" é
@@ -105,7 +105,7 @@ adota uma regra única.
 
 ## 1. Sumário executivo
 
-O Tamagosh é viável **desde que a Fase 1 não dependa de servidor em tempo real**. A parte
+O Mirim (ex-Tamagosh) é viável **desde que a Fase 1 não dependa de servidor em tempo real**. A parte
 cara do GDD não é o cérebro neural (que roda em ~1 ms por pet no celular), é o
 **ecossistema social/mundo real**: parques, instâncias, economia P2P, moderação e suporte.
 Por isso o projeto é organizado em duas verdades:
@@ -116,9 +116,15 @@ Por isso o projeto é organizado em duas verdades:
    ovos e raridade são calculados por **timestamps** no backend. O cliente nunca é a
    autoridade sobre nada que possa ser comprado, perdido ou vendido.
 
-Com esse recorte, a Fase 1 cabe em **~5 meses de trabalho solo** (20–25 h/semana) partindo
-do protótipo atual, e o GDD inteiro vira um plano de **18–24 meses**, não um pré-requisito
-para lançar.
+Com esse recorte, **a v1.0 (P1–P3) cabe em ~5 meses de trabalho solo** (20–25 h/semana)
+partindo do protótipo atual — mas apenas porque os sistemas especificados nas rodadas
+2026-12-05/06 (doenças transmissíveis + veterinário, mercado P2P completo com escrow,
+parque nacional com bioma real/shards, chat) foram **taggeados para P4/P5/backlog**, não
+para a v1.0 (ver 06 e o registro de escopo abaixo). O GDD inteiro é um plano de
+**24–30 meses revisado para cima** na auditoria de escopo de 2026-12-07 — o número antigo
+de 18–24 meses foi medido contra o escopo pré-expansão e violava o guardrail "não
+adicionar feature sem cortar outra". Se as horas reais de 06 §10 não fecharem com o novo
+escopo, a regra é cortar para backlog, não estender prazo.
 
 ### O que já existe (medido, não estimado)
 
@@ -185,7 +191,7 @@ para lançar.
 | D11 | Clima | **Cache por célula geohash-5, TTL 3 h**, Open-Meteo (conferir licença comercial) |
 | D12 | Widget | **Fora do v1**; notificações locais agendadas + push para avisos de ausência |
 | D13 | Social | **Fase 2** (amizade, visitas assíncronas, reprodução); parque em tempo real só na Fase 3 |
-| D14 | Monetização | **Cosméticos, casas e QoL**; sem venda de raridade, moeda forte ou vantagem competitiva. **Break-even recalculado (2026-12-06):** conversão **0,8–1,2%** no v1.0 (sem social, sem plateia — D13/D20), não 2% (06 §5.4). Se não fechar: vitrine/cartão compartilhável (docs/05) antes de qualquer antecipação de social |
+| D14 | Monetização | **Cosméticos, casas e QoL**; sem venda de raridade, moeda forte ou vantagem competitiva. **Break-even recalculado (2026-12-06):** conversão **0,8–1,2%** no v1.0 (sem social, sem plateia — D13/D20), não 2% (06 §5.4). Se não fechar: vitrine/cartão compartilhável (docs/05-cartao-compartilhavel.md) antes de qualquer antecipação de social |
 | D15 | Nome | **Mirim** (rebrand aprovado pelo criador em 2026-12-06; ex-working-title "Tamagosh", descartado por proximidade com "Tamagotchi"/Bandai). Bundle id `com.heronizando.mirim`. Pendências: INPI classes 9/41 (marca mista), domínio, handles — antes do soft launch |
 | D16 | Idade mínima | **13+** com *age gate*; abaixo disso bloqueado (LGPD art. 14 simplificada) |
 | D17 | Idiomas | pt-BR no lançamento; en/es por arquivo de localização desde o início |
@@ -230,29 +236,29 @@ para lançar.
 
 Break-even com cosméticos: conversão **0,8–1,2%** no v1.0 (sem social — D14 revisada
 2026-12-06) e ARPPU de R$ 25 fica em **~4.500–5.500 DAU** com a infra da Fase A (VPS) e
-**~12.000–15.000 DAU** se a infra gerenciada entrar cedo. O cartão compartilhável (docs/05)
+**~12.000–15.000 DAU** se a infra gerenciada entrar cedo. O cartão compartilhável (docs/05-cartao-compartilhavel.md)
 é pré-requisito de receita, não opcional.
 
 ### 1.6 Riscos que podem matar o projeto
 
 1. **Escopo** — o GDD inteiro é ~3 pessoas-ano. Mitigação: D20 e fases.
 2. **Morte por negligência** — pode gerar 1-estrela e abandono. Mitigação: escada de avisos,
-   "pet sitter", memorial e herdeiro (ver 04 §5).
+   "pet sitter", memorial e herdeiro (ver **04 §8** — morte; §5 é Freezer).
 3. **Anti-cheat do cérebro** — se o snapshot virar vetor de fraude, a economia quebra.
    Mitigação: o cérebro **não** concede moeda/raridade; só humor e comportamento (ver 03 §6).
 4. **Capacidade solo** — 18–24 meses é muito tempo sem receita. Mitigação: lançar P3.
 5. **Conteúdo** — 30 comidas e 20 itens parecem pouco; sem pipeline, o jogo morre em 3 semanas.
 
-### 1.7 Próximas ações (duas semanas)
+### 1.7 Próximas ações (duas semanas) — reescrito na revisão pós-PATCH v1.2
 
-1. Congelar as decisões D1–D20 neste dossiê e abrir issues por fase.
-2. Trocar o bundle id, travar paisagem, aplicar `1280×720` + `matchWidthOrHeight = 1`.
-3. Portar `TamagoshBrain` para a topologia de 470 neurônios com seed determinístico.
-4. Criar `SaveService` (SQLite) e o formato binário do cérebro com CRC.
-5. Instrumentar Sentry + PostHog e um `FeatureFlag` local.
-6. Definir o catálogo inicial de 30 comidas em `json` versionado.
-7. Construir o simulador offline de balanceamento (04 §11) antes de calibrar números.
-8. Escrever o `PRIVACY.md` e o inventário de dados (05 §5) — LGPD não é depois.
+1. Congelar as decisões **D1–D25** neste dossiê e abrir issues por fase.
+2. **Versionar o código Unity real** (`D:\Projetos\ANDROID\tamagosh\TamagoshUnity`) com LFS — pré-requisito de tudo (P1/Bloco 1).
+3. Rodar o **gate A/B cego 144 vs 470** (`docs/04-ab-testes-cegos.md` T1) — o port neural **não** acontece sem ele (D4 revisada; contradiz a versão antiga deste item).
+4. Criar `SaveService` (SQLite) com double-buffer A/B + journal e CRC (03 §8); trocar bundle id, travar paisagem, `1280×720` + `match=1`.
+5. Instrumentar Sentry + PostHog, eventos pareados de legibilidade (04 §18.2) e funil FTUE (docs/06-analytics.md); um `FeatureFlag` local.
+6. Definir o catálogo inicial de **10** comidas em JSON versionado via pipeline remoto (04 §19.1).
+7. Construir o simulador offline de balanceamento (**04 §15**) antes de calibrar números.
+8. Escrever o `PRIVACY.md` + inventário de dados (05 §5) e coerência com Play Data Safety (06 P3) — LGPD não é depois.
 
 ### 1.8 Perguntas que só o criador responde
 
@@ -260,7 +266,7 @@ Break-even com cosméticos: conversão **0,8–1,2%** no v1.0 (sem social — D1
 2. **Morte:** 1 estrela de avaliação por pet perdido é aceitável? Ou o pet deve virar "memorial + herdeiro" sempre?
 3. **Arte:** comprar tilesets (Sprout Lands/Serene Village) ou contratar um pixel artist? Muda o cronograma em 2 meses.
 4. **Orçamento:** há verba para freelancer de arte/backend ou é 100% solo?
-5. **Nome:** "Tamagosh" fica ou entra na lista de naming antes do soft launch?
+5. ~~**Nome:** "Tamagosh" fica?~~ **RESOLVIDO (D15, v1.2):** marca = **Mirim**; "Tamagosh" permanece apenas em identificadores internos congelados (`Tamagosh.*`, `tamagosh.brain.v1`, `TGB1`, `tamagosh.db`). Falta só a verificação externa: INPI (marca mista), domínio e handles.
 6. **Parque:** o parque unificado é diferencial de lançamento ou pode ser v1.1? (recomendo v1.1)
 
 ### 1.9 Reavaliação formal da engine (D25 — 2026-12-05)
@@ -340,7 +346,8 @@ o teste A/B 144×470 (precisa dos dois builds + recrutamento de 10 observadores)
 | 10-variedade-visual.md | Escada visual, estágios, paletas, contact sheets |
 | 11-gerador-procedural.md | forge.py, matemática da variedade, partículas por raridade (§2.7), decisões de arte |
 | docs/01-core-loop.md | Loop momento a momento (30 s / 5 min / dia) |
-| docs/02-behavior-director.md | Camada de expressão sobre o LIF, contrato ≤2 s, métricas de latência (§6) |
+| docs/02-behavior-director.md | Camada de expressão sobre o LIF, contrato ≤2 s, métricas de latência (§5) |
 | docs/03-ftue.md | Onboarding tela a tela, ritual do nome, meta < 3 min |
 | docs/04-ab-testes-cegos.md | Protocolos versionados: A/B 144×470, emoção sem HUD, voz (n≥10) |
 | docs/05-cartao-compartilhavel.md | Cartão PNG compartilhável — aquisição orgânica (P0.6) |
+| docs/06-analytics.md | Taxonomia de eventos, funil FTUE, painel mínimo, gate de rollback |

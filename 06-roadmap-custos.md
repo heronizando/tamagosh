@@ -113,7 +113,7 @@ deve comentar espontaneamente algo que o pet fez lá fora ("ele foi olhar a chuv
 | Tutoriais, onboarding < 90 s | 80% dos testadores entendem sem ajuda |
 | Suporte (FAQ + Discord + e-mail) | resposta < 48 h |
 | Analytics de funil + economia | painel diário |
-| **Cartão compartilhável (v1.2 P0.6 — `docs/05`):** PNG via PixelSpriteAssembler + share sheet nativo; é a feature que produz a aquisição orgânica barata que §5.4 assume mas não especificava | geração < 1 s; ≥ 5% dos ativos compartilham na 1ª semana |
+| **Cartão compartilhável (v1.2 P0.6 — `docs/05-cartao-compartilhavel.md`):** PNG via PixelSpriteAssembler + share sheet nativo; é a feature que produz a aquisição orgânica barata que §5.4 assume mas não especificava | geração < 1 s; ≥ 5% dos ativos compartilham na 1ª semana |
 
 **Gate G3 (kill criteria):** após 4 semanas e ≥ 1.000 instalações: **D1 < 30%** ou
 **D7 < 10%** ou **crash-free < 98%** ou **> 5% das avaliações reclamam de morte** → pausar
@@ -173,6 +173,19 @@ P3                                                                        ██
 | **Total até 2.0** | **70** | **1.750** |
 
 Com folga de 20%: **~2.100 h** até 2.0. Em 25 h/semana, **~19 meses**.
+
+**Nota de re-estimação (auditoria de escopo — 2026-12-07):** a tabela acima foi medida
+contra o escopo pré-expansão (antes das rodadas de casa/quintal, doenças+vet, mercado P2P
+com escrow, parque com bioma/shards e moderação). Desde então entraram sistemas que **não
+estão nas horas de P1–P3**: clima procedural completo, tiers de casa + loja de expansão,
+catálogo ~18 sentimentos, doenças transmissíveis + veterinário, vitrine/escrow de ovos,
+parque (bioma real, PostGIS, shards Colyseus), chat escalonado e pipeline de moderação.
+Cada um desses recebeu tag de fase em 04 (v1.0 / P4 / P5 / backlog) na coluna do título.
+Re-estimativa honesta com esse conteúdo todo: **P4 ≈ 24–28 semanas (~600 h)** e
+**P5 ≈ 32–40 semanas (~800 h)**, levando o total até 2.0 para **~24–30 meses**, não 19.
+O v1.0 (P0–P3) continua em ~5 meses **porque** o corte foi feito: nada de P4/P5 entra no
+launch. Regra permanente: se uma feature nova aparecer sem tag de fase, ela está proibida
+de entrar em sprint até ser estimada aqui — e estimar significa cortar algo, não somar.
 
 ---
 

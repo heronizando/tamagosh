@@ -1,4 +1,4 @@
-# 03f — FTUE: primeiros 5 minutos (plano v1.1, item 1)
+# docs/03 — FTUE: primeiros 5 minutos (plano v1.1, item 1)
 
 **Status:** decisão do criador — 2026-12-06. Complementa `docs/01-core-loop.md` (o loop
 momento a momento) e substitui o esboço de onboarding de `08` §4 como spec canônica tela a
@@ -43,7 +43,7 @@ assume e continua) — o FTUE nunca vira muro.
 - Qualquer menção a morte/negligência no FTUE (a escada de §7a/§8 só existe fora dele).
 - Cutscene > 3 s, tutorial modal, "arraste o dedo" genérico.
 
-## 4. Telemetria do funil (amarra com 07 §8.7 e docs/05-analytics)
+## 4. Telemetria do funil (amarra com 07 §8.7 e docs/06-analytics)
 
 Eventos canônicos: `ftue_start` → `hatch` → `name_set` (flag `used_suggestion`) →
 `first_feed` → `powerup_optin_{light,motion,steps}` → `ftue_complete`.
