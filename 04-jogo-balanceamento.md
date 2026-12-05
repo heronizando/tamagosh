@@ -851,6 +851,20 @@ Funil canônico: `install → ftue_start → hatch → name_set → first_feed �
 Proxy agregado de legibilidade = média ponderada dos 3 primeiros sinais; se cair < meta por
 7 dias seguidos em versão nova, o release é considerado regressão de UX (gate de rollback).
 
+### 18.2 Par de eventos pareados + protocolo cego versionado (v1.2 P0.5)
+
+§18.1 mede só comida. Para medir legibilidade **de forma geral**, todo evento do
+BehaviorDirector (docs/02 §4) emite par:
+
+- `pet_expressed_need {need_type, stage, valence}` — no instante da expressão (≤ 2 s do gatilho interno);
+- `player_responded {need_type, latency_s, action}` — quando uma ação do jogador satisfaz aquela necessidade (pareamento por `need_type` + janela de 5 min; sem match dentro da janela = não atendida).
+
+Métrica de produto única e agregável: **% de necessidades expressas atendidas em ≤ 30 s**.
+Painel ao lado de D1/D7/D30. Interpretação obrigatória: se a taxa cair, o problema é
+**expressão** (diretor/sprite/ícone), não o cérebro — proibir "soluções" que adicionem
+neurônios antes de auditar o pipeline docs/02. Protocolo de teste cego (n, roteiro,
+critério de decisão) versionado em `docs/04-ab-testes-cegos.md`, substituindo o G1 informal.
+
 ---
 
 ## 19. Conteúdo de lançamento
