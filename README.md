@@ -114,7 +114,7 @@ para lançar.
 
 | Camada | Escolha | Por quê |
 |---|---|---|
-| Cliente | **Unity 6.3 LTS + URP 2D + IL2CPP ARM64** | Já é o protótipo; um único código para Android hoje e iOS depois |
+| Cliente | **Unity 6.3 LTS + URP 2D + IL2CPP ARM64** | Já é o protótipo; um único código para Android hoje e iOS depois (reavaliação formal em §1.9, decisão D25) |
 | Persistência local | **SQLite** (`sqlite-net-pcl`) + arquivos binários para o cérebro | Consultas por pet/dia, migração versionada, funciona offline |
 | Backend | **TypeScript**: Fastify + Drizzle ORM + `pg-boss` + Zod, monólito modular | Um idioma, tipagem fim-a-fim, ecossistema de WebSocket maduro, contratação fácil |
 | Banco | **PostgreSQL 16** | Transações ACID para o ledger, `jsonb` para layouts, CTE recursiva para genealogia |
@@ -156,6 +156,7 @@ para lançar.
 | D22 | Tempo e clima da cena | **Dia/noite = relógio real do jogador** (4 faixas interpoladas); **clima procedural determinístico por célula+dia** quando sem GPS/offline, Open-Meteo quando com consentimento (03 §3.0a) |
 | D23 | Sentimentos | **~18 estados derivados com ícone animado sobre o pet** (máx. 2 simultâneos, debounce 10 min, temperamento modula limiares; dono-only para estresse/saudade/dor). Saída legível do LIF, nunca entrada (04 §15, 03 §3.0a, 08 §5.4b) |
 | D24 | Loja da casa | **Todos começam na casa pequena**; a loja vende expansão funcional (cama extra, geladeira maior, armário, incubadora, aquecedor) e upgrade de tier linear pequeno→médio→mansão — não casas prontas como cosmético (04 §16.1) |
+| D25 | Engine | **Unity 6.3 LTS confirmada** (ver §1.9 para a reavaliação formal); gatilhos de reavaliação definidos — só migrar se um deles disparar |
 
 ### 1.3 Divergências encontradas nos documentos
 
@@ -219,3 +220,41 @@ com a infra da Fase A (VPS) e **~6.000–8.000 DAU** se a infra gerenciada entra
 4. **Orçamento:** há verba para freelancer de arte/backend ou é 100% solo?
 5. **Nome:** "Tamagosh" fica ou entra na lista de naming antes do soft launch?
 6. **Parque:** o parque unificado é diferencial de lançamento ou pode ser v1.1? (recomendo v1.1)
+
+### 1.9 Reavaliação formal da engine (D25 — 2026-12-05)
+
+A pergunta "Unity é mesmo a melhor opção?" foi refeita contra os requisitos que o dossiê
+acumulou (LIF local a 20 Hz, SQLite offline, protobuf, URP 2D + rig, partículas por
+raridade, dia/noite/clima, widgets/notificações, parque Fase 3+). Veredito: **sim, Unity
+6.3 LTS continua sendo a escolha correta para este projeto** — não por inércia, mas porque
+os três requisitos que mais pesam apontam para ela:
+
+| Requisito decisivo | Unity 6.3 | Godot 4.x | Defold |
+|---|---|---|---|
+| Cérebro LIF em C# puro (`Core` sem `UnityEngine`) com port trivial do POC Python | ✅ nativo | ⚠️ GDScript lento p/ 470 neurônios; C# só no build .NET, ecossistema mobile menor | ❌ Lua/JNI |
+| Mobile Android maduro (IL2CPP ARM64, `POST_NOTIFICATIONS`, Play Integrity, ML Kit/TFLite) | ✅ pacotes oficiais | ⚠️ iOS/export e plugins de terceiros historicamente frágeis; ML Kit exige bridge | ✅ leve, mas ecossistema pequeno |
+| 2D tooling do plano de arte (URP 2D Light for Masking p/ luz fake-3D, Sprite Skin/bone 2D p/ viradas D5, ParticleSystem p/ D4½) | ✅ tudo first-party | ✅ bom, menos integrado a lighting mask | ⚠️ manual |
+| Custo de licença | ✅ grátis até US$ 1 mi/ano (faixa Runtime Fee removida em 2024) | grátis MIT | grátis |
+| O protótipo já existe em Unity (`TamagoshPreview.unity`, 09) | ✅ zero port | ❌ reescrever cena/shader Toon | ❌ reescrever |
+
+**Por que não as alternativas:** *Godot* é genuinamente melhor para um 2D puro e leve, mas
+perde exatamente onde este projeto é incomum — C# fim-a-fim com o cérebro determinístico,
+ML Kit on-device e Play Integrity — e o protótipo existente seria descartado. *Unreal* é
+overkill para 2D mobile. *Defold/libGDX* exigiriam reescrever o gerador/animação em
+ecossistemas menores. *Flutter/RN* não servem ao loop de simulação em tempo real.
+
+**Custos aceitos conscientemente:** binário inicial maior (~25–35 MB), editor pesado em
+notebook modesto, e memória runtime acima de Godot/Defold. Mitigação já prevista: IL2CPP
+com `link.xml` enxuto, assets via Resources+Addressables só quando necessário, e o teste de
+pacote APK ≤ 40 MB como critério de aceite em P1 (06 §3).
+
+**Gatilhos de reavaliação (só migrar se um disparar):**
+1. A taxa de instalação→primeiro-choco cair >15% atribuível ao tamanho/performance do
+   build Unity em aparelhos de entrada (Android Go / 2 GB RAM);
+2. Unity reintroduzir cobrança que atinja a faixa de receita do projeto;
+3. O pipeline de arte migrar definitivamente para atlas estático sem rig (elimina a única
+   vantagem técnica restante sobre Godot).
+
+Enquanto nenhum gatilho ocorrer, a decisão D25 está fechada e não deve ser reaberta —
+trocar de engine na Fase 1 custaria ~6 semanas e destruiria o único ativo de código que já
+existe (a cena de preview).
