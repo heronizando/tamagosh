@@ -580,6 +580,27 @@ distintos; cuidado: até +15%; endogamia > 0,125: topo cortado pela metade.
 
 ## 12. Economia
 
+### 12.0 Balanço diário: fontes × pias (plano v1.1, item 7)
+
+Regra de projeto: **nenhuma moeda entra sem um destino proporcional saindo** — moeda sem
+pia vira pó e cosmético sem preço-alvo não converte nem com palco (Bloco 5). Tabela de
+referência para jogador ativo (validada no simulador §17 antes do beta):
+
+| Dia típico | Entra | Sai |
+|---|---|---|
+| Rotina (login+ações+missões) | ~140–170 | comida 20–90 · cama/incubadora amortizadas ~10 | 
+| Semana 1 (compras iniciais) | ~1.000 | casa média só via meta de 3–4 semanas; extras: decoração 100–600 |
+| Regime estacionário | ~140/dia | ~125–155/dia (manutenção de pets extras, expansão de incubadora, passagens) |
+
+- **Horizonte de compra-alvo:** 1 cosmético (300–600) a cada **2–4 dias** de jogo ativo;
+  upgrade de tier (2.000–8.000) a cada **2–5 semanas**. Se o simulador mostrar qualquer
+  item essencial > 6 semanas ou cosmético < 1,5 dia, recalibrar faucet/sink.
+- Pias recorrentes obrigatórias (senão o saldo médio explode): manutenção por pet extra,
+  consumo de incubadora, taxas de escrow (10%), eventos sazonais cosméticos.
+- Telemetria de saúde econômica: `saldo_medio_p50/p90`, `% jogadores com saldo > 5× preço
+  mediano de cosmético` (> 20% = pia insuficiente → evento/sumidouro novo, nunca cortar
+  faucet em seco).
+
 ### 12.1 Fontes (por jogador ativo/dia)
 
 | Fonte | Moedas | Limite |
@@ -809,9 +830,26 @@ Gate: nenhuma fase vai para a loja sem o simulador rodar 3 cenários e o relató
 
 `session_start/end`, `pet_action`, `feed`, `freezer_store`, `stage_up`, `death`, `egg`,
 `hatch`, `purchase`, `absence_return`, `notification_open`, `park_enter`, `gym_join`,
-`brain_reject`, `snapshot_size`.
+`brain_reject`, `snapshot_size`. Mais o funil FTUE (`ftue_start/hatch/name_set/first_feed/
+powerup_optin/ftue_complete` — docs/03-ftue.md §4).
 
 Cada evento com `pet_id`, `day_index`, `coins`, `stage`, `personality_axes`. Sem PII.
+
+### 18.1 Taxonomia e métricas de legibilidade em produção (plano v1.1, item 8)
+
+A tese "legibilidade > complexidade" precisa virar dashboard, não opinião de beta:
+
+| Sinal | Definição operacional | Meta |
+|---|---|---|
+| Pedido de comida respondido | feed dentro de ≤ 30 s após evento `ask_food` (ícone/animação do diretor) | ≥ 75% |
+| Resposta a humor negativo | interação (carinho/brincar) em ≤ 2 min após sentimento #estresse/#tristeza | ≥ 50% |
+| Retorno por vínculo | sessão iniciada em ≤ 3 h após notificação de saudade | ≥ 35% |
+| Confusão de estado | toques repetidos (> 4) em elemento sem resposta nos primeiros 7 dias | tendência ↓ |
+| Apego pelo nome | % de pets renomeados vs. sugestão (`name_set.used_suggestion`) | informativo (tese dotação) |
+
+Funil canônico: `install → ftue_start → hatch → name_set → first_feed → D1 → D7 → purchase`.
+Proxy agregado de legibilidade = média ponderada dos 3 primeiros sinais; se cair < meta por
+7 dias seguidos em versão nova, o release é considerado regressão de UX (gate de rollback).
 
 ---
 
@@ -828,6 +866,23 @@ Cada evento com `pet_id`, `day_index`, `coins`, `stage`, `personality_axes`. Sem
 
 Sem isso, não há retenção: 30 comidas parecem pouco, mas é o mínimo para 45 dias de
 novidade se cada uma tiver efeito e personalidade próprios.
+
+### 19.1 Pipeline de conteúdo — live-ops barato para dev solo (plano v1.1, item 9)
+
+Catálogo estático no APK não retém; adicionar comida/item/cosmético **sem update** é
+infraestrutura, não feature de fase 5:
+
+- **Catálogo remoto:** JSON versionado servido por `content_version` + CDN/R2 (manifesto
+  assinado; validação Zod no backend, schema no cliente). O job `content-publish` (01 §4)
+  já existe — vira a esteira oficial: publicar = bumpar versão, sem deploy.
+- **Regras:** só adiciona dados/itens/strings; nunca muda fórmula de vital nem topologia
+  neural (isso segue release com teste golden). Cliente mantém catálogo embutido como
+  fallback offline; conteúdo novo aparece na loja com selo "novo".
+- **Cadência alvo do solo dev:** rotação semanal leve (destaque da semana, 1 item em
+  promoção, missão sazonal recombina itens existentes) + **1 evento sazonal no soft
+  launch** (4/ano, reuse de mecânicas existentes — nunca sistema novo por evento).
+- Custo por peça de conteúdo deve ser ~1 h de trabalho (linha de JSON + ícone do forge);
+  se passar disso, cortar a ideia, não contratar ajuda.
 
 ---
 

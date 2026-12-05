@@ -138,7 +138,18 @@ Negar permissão não bloqueia o app — apenas aquele canal.
 
 ### 3.5 Orçamento de performance
 
-Alvo: **Moto G 2022 / Android 12 / 60 fps**.
+Alvo: **Moto G 2022 / Android 12**. Frame rate **adaptativo** (plano v1.1, item 5 — cozy
+idle game não precisa de 60 fps fixos; precisou de bateria e térmica):
+
+| Modo | FPS | Quando | Sensores |
+|---|---|---|---|
+| Interativo | 60 | toque/arraste nos últimos 3 s, animação de ação em curso | polling normal (luz 1 Hz, accel no evento) |
+| Idle | 30 | app aberto, sem interação | polling reduzido; LIF segue a 20 Hz (é fixo por spec) |
+| Dormindo | 10 | pet dormindo / tela ociosa > 60 s com cena estática | só relógio + luz; accel/passos em pausa |
+
+Implementação: `Application.targetFrameRate` trocado por estado do BehaviorDirector; nunca
+abaixo de 10; transições com hysteresis de 5 s para não "piscar". Meta mensurável:
+**mAh/sessão** registrada em beta (proxy: < 4%/h aberto, coerente com abaixo).
 
 | Item | Orçamento |
 |---|---|
@@ -146,8 +157,8 @@ Alvo: **Moto G 2022 / Android 12 / 60 fps**.
 | Pets visíveis em 20 Hz | até **4**; os demais a 2 Hz e sem VFX |
 | Draw calls | **< 80** (atlas 2048×2048, SRP Batcher) |
 | Memória | **< 350 MB**, texturas **< 120 MB** |
-| Cold start | **< 1,5 s** até interativo |
-| Bateria | **< 4%/h** com app aberto |
+| Cold start | **< 1,5 s** até interativo — exige cache do rig/sprite do último pet no primeiro frame (plano v1.1, menção honrosa): gerar fenótipo na main thread no boot é proibido; rebuild assíncrono só se o genoma mudou |
+| Bateria | **< 4%/h** com app aberto (medido em modo idle, que é o regime dominante) |
 | Tamanho do APK (AAB) | **< 90 MB** no download |
 
 Se o passo passar de 2 ms, a topologia cai para uma variante de 300 neurônios sem quebrar o
@@ -288,6 +299,34 @@ job resolve-absent
   ├─ grava pet_event e memória
   └─ agenda push/notificação (se houver token)
 ```
+
+## 5a. Catch-up O(1): vitais são funções puras de Δt (plano v1.1, item 2)
+
+**Regra:** o catch-up **nunca** dá step no LIF. Fome, energia, humor parcial, digestão,
+idade e progresso da escada de negligência (§7a de `04`) são **funções analíticas fechadas
+de Δt**, avaliadas em O(1) no servidor e replicáveis no cliente:
+
+```text
+vital(t) = f(vital_at_t0, ações_intercorrentes, Δt_canônico)
+fome(Δt) = saturar(fome₀ + r_fome·Δt − Σ efeitos_de_comida),  r_fome ≈ 100/30h
+digestão(t) = linear por refeição registrada (food_log.digested_at)
+humor_base(Δt) = decaimento exponencial p/ piso do temperamento + pulso de saudade
+escada(Δt)     = lookup nos limiares autonomia+24h/… (04 §7a) — sem simulação
+```
+
+- Ações intercorrentes (comida offline via freezer, carinho, sitter) viram eventos
+  ordenados por `server_time` aplicados à fórmula — nunca ticks.
+- **O LIF só roda em foreground.** No retorno, o cliente reaquece o cérebro com os vitais
+  resolvidos (janela de ~30 s de simulação acelerada, já prevista em `03` §9) — isso anima
+  o pet, não calcula o estado.
+- Consequências: (a) custo de abrir o app após 72 h é constante (~ms), sem drain de bateria
+  nem travamento; (b) determinismo honesto (D4 revisada): como a fórmula é fechada e o
+  resultado do servidor é canônico, cliente e servidor validam o **mesmo número** sem
+  prometer replay neural; (c) anti-cheat: um snapshot que implica Δt inconsistente com as
+  fórmulas é detectável em O(1) (`03` §7).
+- Implementação: módulo compartilhado `VitalMath.cs` (Unity) ↔ `vitals.ts` (backend), com
+  tabela de coeficientes versionada em `content_version` e testes golden (seed fixa →
+  valores exatos por Δt nas escadas de 6/24/72/120/240 h).
 
 ---
 

@@ -79,6 +79,19 @@ adota uma regra única.
 > amizade/reprodução; comunicação curada em escada (bolhas de sentimento → gestos → frase
 > pronta ~30/idioma), chat texto livre fora de v1–v3; segurança física (zero recompensa por
 > velocidade/distância); kill criterion de custo/população de instância.
+>
+> **Plano de melhoria v1.1 — consolidação (2026-12-06):** 10 itens da revisão independente
+> aplicados aos docs: (1) FTUE tela a tela com ritual do nome e meta hatch→name→feed < 3 min
+> (`docs/03-ftue.md`); (2) catch-up **O(1)** — vitais como funções puras de Δt, LIF só em
+> foreground (01 §5a); (3) anti-cheat de tempo contra rollback de relógio via
+> `elapsedRealtime` + server anchor (05 §3.4); (4) save com double-buffer + journal —
+> corrupção é bug P0, nunca narrativa (03 §8); (5) frame rate adaptativo 60/30/10 em vez de
+> 60 fixo (01 §3.5); (6) notificações como superfície de produto: copy sem culpa, quiet
+> hours, timing do `POST_NOTIFICATIONS` no F6 (08 §7); (7) tabela fontes×pias com horizonte
+> de compra-alvo (04 §12.0); (8) métricas de legibilidade em produção + funil canônico
+> (04 §18.1); (9) pipeline de conteúdo remoto para live-ops barato (04 §19.1); (10) ASO de
+> "Mirim" (palavra comum) e Play Data Safety coerente com PRIVACY.md (06 P3). Menções
+> honrosas já cobertas: acessibilidade (08 §8) e cold start com cache de rig (01 §3.5).
 
 ---
 

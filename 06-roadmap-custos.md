@@ -107,6 +107,8 @@ semanas. Se falhar, não lançar.
 | Entrega | Aceite |
 |---|---|
 | Loja: ícone, screenshots, vídeo 30 s, ficha PT/EN | revisão aprovada |
+| **ASO "Mirim" (plano v1.1, item 10):** palavra comum = descobrível zero sozinho — título `Mirim` + subtítulo **"seu bicho de bolso"** (PT) / "your pocket pet" (EN), keywords (`tamagotchi-like`, `virtual pet`, `bicho virtual`, `pet game offline`), ícone legível a **48 px** (silhueta do pet, não logo tipográfico) | busca por "bicho virtual" na Play BR entra top 20 em 60 dias (meta mensurável) |
+| **Play Data Safety coerente com PRIVACY.md:** sensores agregados on-device, **sem upload de acelerômetro bruto**, TTLs e export/delete espelhando 05 §10.1/§10.3 (LGPD art. 18) | formulário aprovado sem pendência; diff PRIVACY.md ↔ Data Safety = zero |
 | Cosméticos (10), 30 comidas, 20 móveis, tiers de casa + loja de expansão (04 §16.1), ~18 ícones de sentimento | compra sandbox OK; sentimento nunca vira alerta de cobrança (08 §5.4b) |
 | LGPD completo (05 §12) | checklist 100% |
 | Tutoriais, onboarding < 90 s | 80% dos testadores entendem sem ajuda |

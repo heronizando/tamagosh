@@ -83,3 +83,11 @@ potencial: semanas.
   do círculo, via post de recrutamento no beta fechado.
 - **Custo de animação:** cada linha do §3 é trabalho de arte. Mitigação: tabela v1 limitada
   a 8 linhas; resto entra por demanda de telemetria.
+
+## 6. Métricas de legibilidade em produção (plano v1.1, item 8)
+
+Os testes cegos do §5 validam o design; a manutenção da legibilidade é medida em produção
+via proxy operacional definido em **04 §18.1** (`ask_food → feed ≤ 30 s ≥ 75%`, interação
+pós-humor negativo, retorno por vínculo). O diretor expõe esses eventos canônicos
+(`director_expressed {template_id, latency_ms}`) para o funil — latência > 2 s no template
+é bug P1 por violar o contrato do §2.

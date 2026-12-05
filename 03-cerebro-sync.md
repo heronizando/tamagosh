@@ -356,7 +356,17 @@ brain-{petId}.bin
 ```
 
 - CRC valida antes de decifrar (rápido) e depois (integridade).
+- **Double-buffer + journal (plano v1.1, item 4):** grava em `brain-{petId}.A.bin` e
+  `.B.bin` alternando a cada snapshot, com header `{slot, seq}`; o loader pega o slot de
+  maior `seq` com CRC válido. Se **ambos** falharem, fallback na ordem: último snapshot do
+  servidor (`GET /brain/latest`) → re-semeia do genoma mantendo vitais/idade do servidor
+  (o pet "acorda confuso" — nunca perde progresso por bug de disco). Journal append-only
+  `brain-journal.log` registra as últimas ~200 mutações de peso para reconstrução parcial.
+  **Regra:** perda de save por corrupção é bug P0, não narrativa — morte narrativa existe
+  (04 §8), morte por I/O não.
 - `tampered = true` → apaga, baixa o último snapshot válido, mantém progresso do pet.
+- Migração versionada: `schema` u16 incrementa a cada mudança de formato; loader tem
+  migrador por par (n→n+1) e teste EditMode que roda todos os golden saves antigos.
 - Save local do SQLite usa WAL; `Application.persistentDataPath`; backup Android
   (`allowBackup=false` — o estado vai para a nuvem, não para o backup do sistema).
 

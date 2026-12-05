@@ -73,6 +73,25 @@ Mitigação proporcional, não paranoia.
 Nunca punir automaticamente por veredito isolado: emuladores e aparelhos modificados são
 legítimos para acessibilidade.
 
+### 3.4 Anti-cheat de tempo — rollback de relógio (plano v1.1, item 3)
+
+Servidor autoritativo + lease de 30 min **não** impedem o jogador adiantar/atrasar o
+relógio do aparelho (chocar ovo instantâneo, "resetar" saudade, burlar cooldown). Regras:
+
+- O cliente ancora tempo em **`SystemClock.elapsedRealtime()`** (monotônico, imune a ajuste
+  de data/hora do usuário), nunca em `DateTime.Now`/wall clock, para medir Δt entre syncs.
+- A verdade de Δt é sempre `server_time - resolved_through` (`GET /v1/clock` já devolve
+  `server_time`; cada resposta de API reancora `offset = server_time − elapsedRealtime`).
+- **Detecção:** se `|elapsedRealtime_delta − server_delta| > 10 min` ou o wall clock local
+  retrocede entre sessões → marca `time_suspect` no dispositivo/conta. Nunca zera fome nem
+  aplica punição automática: o estado canônico continua vindo do servidor (rollback local é
+  inócuo por construção); a flag só eleva a amostragem de validação e vale para ações que
+  dependem de prova de tempo offline (resgate de ovo, ações na fila offline com cap de 72 h).
+- Suspeita repetida + padrão multi-conta → revisão manual (mesma política de §8). Aparelho
+  sem rede por longos períodos não é suspeito: é apenas offline (lease expira, fila age).
+- Teste de QA: alterar a data do aparelho ±3 dias entre sessões não pode mudar nenhum vital
+  nem liberar ação antes da hora (golden test no `VitalMath`, 01 §5a).
+
 ---
 
 ## 4. Economia

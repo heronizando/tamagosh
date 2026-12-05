@@ -59,6 +59,9 @@ Sem tab bar de 5 ícones: o jogo é uma tela só com drawers. Menos menu, mais b
 
 ## 4. Onboarding (primeiros 5 minutos)
 
+**Spec canônica tela a tela: `docs/03-ftue.md`** (plano v1.1, item 1 — meta hatch → name →
+feed < 3 min; o ritual do nome é o momento mais barato de apego). Este quadro é o resumo:
+
 | Passo | Tempo | O que acontece |
 |---|---|---|
 | 1 | 0–20 s | ovo choca; o jogador escolhe o nome (sugestão pronta) |
@@ -245,21 +248,34 @@ despedida (porta aberta 24 h; push único "X precisa de você agora")
 
 ---
 
-## 7. Notificações
+## 7. Notificações (superfície de produto — plano v1.1, item 6)
 
-| Tipo | Quando | Limite |
-|---|---|---|
-| Saudade | 24 h sem abrir | 1/dia |
-| Fome | fome < 30 | 1/dia |
-| Crítico | saúde < 40 | 1/dia (prioridade) |
-| Doença ativa | ícone #11 há > 24 h sem melhora (04 §8.7) | 1 por episódio, tom de dica ("ele continua gripado") |
-| Ovo pronto | choca | 1 por evento |
-| Missão diária | horário escolhido | 1/dia |
-| Evento sazonal | início | 1/semana |
+Notificação não é plumbing: é a voz do bicho fora do app e mede direto em reviews. Regra de
+tom canônica: **"seu bicho sente sua falta" ≠ "você vai matar seu bicho"** — escada de copy
+com **cuidado, nunca culpa**, coerente com a escada de negligência (04 §7a).
 
-- **Máximo 2/dia**, silêncio 22h–8h (configurável).
-- Copy afetuosa, sem chantagem ("sentindo sua falta", não "seu pet vai morrer").
-- Push só para o que o jogador **não** pode ver offline; o resto é local.
+| Tipo | Quando | Limite | Copy (exemplo, tom) |
+|---|---|---|---|
+| Saudade | 24 h sem abrir | 1/dia | "[Nome] ficou olhando a porta hoje" |
+| Fome | fome < 30 | 1/dia | "[Nome] ainda está com fome, quando puder" |
+| Crítico | saúde < 40 | 1/dia (prioridade) | "[Nome] não está bem — dá uma olhada nele?" (sem palavra "morrer") |
+| Doença ativa | ícone #11 há > 24 h sem melhora (04 §8.7) | 1 por episódio, tom de dica ("ele continua gripado") | |
+| Ovo pronto | choca | 1 por evento | "O ovo se mexeu!" |
+| Missão diária | horário escolhido | 1/dia | |
+| Evento sazonal | início | 1/semana | |
+
+- **Máximo 2/dia** (todas as categorias somadas), **quiet hours 22h–8h** configuráveis +
+  respeito automático ao DND do sistema; fuso do jogador, não UTC.
+- **Timing do `POST_NOTIFICATIONS` (Android 13+):** o pedido só aparece no beat F6 do FTUE
+  (docs/03-ftue.md) ou após a primeira notificação local relevante — nunca no install, nunca
+  antes de valor demonstrado. Recusar não altera nenhuma mecânica (a escada usa timestamp,
+  não permissão — 04 §7a).
+- Cap por janela deslizante: máx. 5/semana além de eventos de conta (ovo/memorial);
+  dedupe por `notification.dedupe_key` (02 §8).
+- Toda copy vem da tabela de localização (D17) e é testável sem build (JSON versionado).
+- Push só para o que o jogador **não** pode ver offline; o resto é notificação local
+  agendada no pause (D12). Métrica: opt-in rate ≥ 60% pós-FTUE; taxa de desinstalação na
+  janela de 24 h após push crítico monitorada (proxy de "culpa demais").
 
 ---
 
