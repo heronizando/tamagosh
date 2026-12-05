@@ -17,16 +17,20 @@ app_user ──┬── auth_identity
            ├── house ── house_item ── house_tile
            │             ├── bed
            │             ├── freezer ── freezer_slot
-           │             └── incubator ── incubator_rent
+           │             ├── incubator ── incubator_rent
+           │             └── yard (quintal, 02 §5.1)
            ├── pet ── genome ── lineage
            │    ├── brain_snapshot
+           │    ├── pet_location (dentro/fora — escolha do pet)
+           │    ├── pet_feeling_log (sentimentos, 04 §15)
+           │    ├── pet_illness (doenças, 04 §8.7)
            │    ├── pet_event
            │    ├── diet_log
            │    ├── friendship (pet↔pet)
            │    └── egg ── incubator_rent
            ├── memorial
            └── notification
-content: item_def, food_def, food_instance, weather_cache, feature_flag
+content: item_def, food_def, feeling_def, illness_def (04 §8.7), food_instance, weather_cache, feature_flag
 ```
 
 ---
@@ -135,8 +139,9 @@ create table pet (
   health            numeric(5,2) not null default 100,
   friendship_owner  smallint not null default 20,
   is_alive          boolean not null default true,
+  life_state        text not null default 'saudavel',   -- saudavel | debilitado | critico | despedida | fugiu | falecido | custodia (04 §8.1, §7a)
   died_at           timestamptz,
-  death_cause       text,
+  death_cause       text,            -- inania | descuridio | intemperie | agressao | passagem (nunca idade/offline; 04 §8.2)
   resolved_through  timestamptz not null,
   version           integer not null default 0,
   created_at        timestamptz not null default now(),
@@ -339,7 +344,67 @@ create table incubator (
   slots    smallint not null default 1 check (slots between 1 and 3),
   speed    numeric(3,2) not null default 1.00 check (speed between 0.5 and 3)
 );
+
+-- Sentimentos derivados (04 §15): gatilho é reavaliado no tick de ausência; o ícone é
+-- animação local do cliente. Máx. 2 ativos por pet na cena (prioridade = intensidade×urgência).
+create table feeling_def (
+  id              text primary key,        -- 'hungry','scared','cold','lonely',... (~18, 04 §15.2)
+  family          text not null check (family in ('vital','climate','social','health','mood')),
+  trigger_sql     text not null,           -- expressão sobre vitais/LIF: 'satiety < 30'
+  min_duration_s  integer not null default 600,   -- debounce: só aparece após 10 min contínuos
+  priority        smallint not null,
+  owner_only      boolean not null default false, -- estresse/saudade/dor não vazam em visita
+  temper_mod      jsonb not null default '{}'::jsonb, -- {'medroso':{'threshold':-10}} — 03 §5
+  content_version integer not null
+);
+
+-- Últimos eventos por pet (reconciliação de ausência + telemetria; não é estado quente)
+create table pet_feeling_log (
+  pet_id     uuid not null references pet(id) on delete cascade,
+  feeling_id text not null references feeling_def(id),
+  started_at timestamptz not null,
+  ended_at   timestamptz,                 -- null = ainda ativo
+  intensity  smallint check (intensity between 0 and 100),
+  primary key (pet_id, feeling_id, started_at)
+);
+create index pet_feeling_active on pet_feeling_log (pet_id) where ended_at is null;
+
+-- quintal: extensão da casa (decisão do criador — 2026-12-05). A casa tem 1 quintal;
+-- o tamanho vem do template (casa_pequeno=8 tiles, medio=16, mansao=32 de largura).
+create table yard (
+  house_id     uuid primary key references house(id) on delete cascade,
+  width        smallint not null check (width between 8 and 40),
+  unlocked_at  timestamptz,                        -- null = ainda não descoberto pelo pet
+  items        jsonb not null default '[]'::jsonb   -- cercas, brinquedos externos (mesmo validador)
+);
+
+-- Onde cada pet está AGORA: dentro | fora | dormindo (na cama). Persistido só quando muda;
+-- a decisão é do cérebro do pet (03 §4), o jogador nunca move o pet à força.
+create table pet_location (
+  pet_id      uuid primary key references pet(id) on delete cascade,
+  zone        text not null check (zone in ('inside','outside')),
+  state       text not null default 'awake' check (state in ('awake','sleeping')),
+  changed_at  timestamptz not null default now()
+);
 ```
+
+### 5.1 Casa, quintal e escolha do pet (decisão do criador — 2026-12-05)
+
+- **Tiers de casa**: `casa_inicial` (2 camas, quintal 8), `casa_media` (4 camas, quintal 16),
+  `mansao` (6–8 camas, quintal 32 + 2º cômodo). Upgrade é compra na loja (`kind='house'`,
+  D14 — dinheiro real pode entrar aqui); move os `house_item` para o novo layout com o mesmo
+  validador de tiles.
+- **Slots são derivados de móveis, não colunas soltas**: camas = `bed` na casa; ovos
+  comercializáveis = `incubator.slots`; comida = capacidade do `freezer`. Sem incubadora,
+  o ovo só existe na fila (máx. 2, §10 de `04`) e **não pode ser anunciado** — a vitrine
+  exige slot físico, o que amarra a economia P2P ao espaço da casa.
+- **Dentro/fora é escolha do pet**: o LIF emite `want_outside` (curiosidade, energia, clima,
+  dia/noite — §11 de `03`). O jogador só **observa** (toggle de câmera dentro↔janela↔quintal)
+  ou abre a porta (ação `door_toggle`, custo zero). Se chover forte e o pet estiver fora, ele
+  volta sozinho — visível na tela, nunca teleportado.
+- **Quintal é cena local, sem tabela de estado por pet**: posição exata vive no snapshot do
+  cérebro; o banco guarda só `zone`/`state` para resolver ausência ("ficou 3 dias sem voltar
+  para comer" → estresse, não morte instantânea).
 
 **Layout JSON** (o mesmo que o cliente envia e o servidor valida):
 
@@ -364,6 +429,9 @@ Validador (servidor e cliente usam a **mesma** função, em C# e TS gerados do m
 5. Porta e cama alcançáveis por BFS a partir da porta (pet não pode nascer preso).
 6. Freezer/incubadora só podem existir se o item correspondente existe.
 7. `layout_version` incrementa; conflito → 409 com o layout atual.
+8. **Quintal** (§5.1): itens de quintal usam a mesma validação de tiles contra `yard.width`;
+   a trilha porta→quintal nunca pode ser bloqueada por item (BFS extra até o portão) —
+   senão o pet que escolheu ficar fora fica preso, violando "a escolha é do pet".
 
 ---
 
@@ -403,11 +471,59 @@ create table egg (
   hatch_at      timestamptz not null,
   owner_id      uuid not null references app_user(id),
   state         text not null default 'incubating'
-                check (state in ('incubating','ready','hatched','expired')),
+                check (state in ('incubating','ready','listed','escrow',
+                                 'hatched','expired')),
   incubator_id  uuid,
   escrow_until  timestamptz
 );
 
+-- Comercialização P2P de ovos (decisão do criador — 2026-12-05; regras em 04 §10.1).
+-- `rarity` acima passa a ser preenchida **na eclosão** pelo servidor; enquanto o ovo
+-- está à venda, a vitrine mostra apenas genealogia + casca procedural (nunca o resultado).
+create table egg_listing (
+  id           uuid primary key,
+  egg_id       uuid not null unique references egg(id),
+  seller_id    uuid not null references app_user(id),
+  price        bigint not null check (price >= 120),   -- piso = custo de gestação (04 §10.1)
+  fee_bp       integer not null default 1000,          -- taxa da casa: 10% em basis points
+  created_at   timestamptz not null default now(),
+  expires_at   timestamptz not null,                   -- anúncio expira em 7 dias
+  state        text not null default 'open'
+               check (state in ('open','sold','cancelled','expired'))
+);
+
+-- Backlog 04 §10.2 (rascunho, não aplicado ainda):
+-- E3 leilões: egg_listing.kind in ('fixed','auction') + tabela egg_bid com anti-sniping;
+-- E9 garantia: egg_sale.txn_partial_refund + janela hatch_health_window (48h);
+-- E1 casca: shell_visual jsonb derivado do hash do genome (não armazenar — recomputável).
+-- Regra de vitrine (04 §16): só listar ovo com incubator_slot_id NOT NULL — o slot físico
+-- na casa do vendedor é pré-condição do anúncio (check no serviço, não no schema).
+create index listing_open on egg_listing (price) where state = 'open';
+
+create table egg_sale (
+  id             uuid primary key,
+  listing_id     uuid not null unique references egg_listing(id),
+  buyer_id       uuid not null references app_user(id),
+  txn_escrow     uuid not null references wallet_txn(id),  -- débito do comprador (hold)
+  txn_settle     uuid,                                     -- crédito vendedor − taxa (ao chocar)
+  txn_refund     uuid,                                     -- estorno (expirou/anulada)
+  settled_at     timestamptz,
+  check (buyer_id <> (select seller_id from egg_listing where id = listing_id))
+);
+```
+
+**Escrow:** `egg.owner_id` nunca muda. O `incubator_rent` só controla quem usa o slot e
+quem recebe a taxa; ao chocar/cancelar/expirar, o ovo volta para `owner_id` automaticamente
+(nenhuma transferência de posse é necessária).
+
+**Venda de ovo:** na compra, `txn_escrow` debita o comprador e segura o valor; `egg.state`
+vai a `escrow` e `egg.owner_id` aponta ao comprador com `escrow_until`. Ao chocar,
+`txn_settle` credita o vendedor menos a taxa (`system:house` → sink); se o ovo expirar ou a
+transação for anulada por fraude, `txn_refund` estorna. Os três passos são transações ACID
+separadas com `idempotency_key` própria — nenhum estado intermediário duplica moeda.
+A liquidação grava também o rating do vendedor (ovo chocou saudável? filhote abandonado?).
+
+```sql
 create table incubator_rent (
   id           uuid primary key,
   incubator_id uuid not null references incubator(id),
@@ -423,9 +539,10 @@ create table incubator_rent (
 );
 ```
 
-**Escrow:** `egg.owner_id` nunca muda. O `incubator_rent` só controla quem usa o slot e
-quem recebe a taxa; ao chocar/cancelar/expirar, o ovo volta para `owner_id` automaticamente
-(nenhuma transferência de posse é necessária).
+**Escrow de incubadora:** `egg.owner_id` nunca muda por causa de aluguel. O `incubator_rent`
+só controla quem usa o slot e quem recebe a taxa; ao chocar/cancelar/expirar, o ovo volta
+para `owner_id` automaticamente (nenhuma transferência de posse é necessária). A venda P2P
+(`egg_sale`) é a única via que muda `owner_id`, sempre atrás do estado `escrow`.
 
 ---
 
@@ -441,7 +558,7 @@ create table wallet (
 
 create table wallet_txn (
   id              uuid primary key,
-  kind            text not null,            -- faucet | purchase | refund | rent | tax
+  kind            text not null,            -- faucet | purchase | refund | rent | tax | egg_sale
   idempotency_key text not null unique,
   status          text not null default 'posted'
                   check (status in ('posted','reversed')),
@@ -514,8 +631,84 @@ create table memorial (
   pet_id     uuid primary key references pet(id),
   user_id    uuid not null references app_user(id) on delete cascade,
   epitaph    text,
+  cause      text,                    -- espelho de pet.death_cause no momento do óbito (04 §8.2); 'passagem' p/ sênior voluntário
+  cause_line text,                    -- frase traduzida exibida no memorial ("partiu numa noite fria no quintal")
   traits     jsonb,
   created_at timestamptz not null default now()
+);
+
+-- Guardião ativo do pet (pausa a janela de despedida; tipos em 04 §8.4)
+create table death_guardian (
+  id         uuid primary key,
+  pet_id     uuid not null references pet(id) on delete cascade,
+  type       text not null,           -- sitter | visita_solidaria | ninho_albergue
+  granted_by uuid references app_user(id),   -- amigo que cuidou (null se pago/sistema)
+  starts_at  timestamptz not null default now(),
+  expires_at timestamptz not null,
+  check (type in ('sitter','visita_solidaria','ninho_albergue')),
+  check (expires_at > starts_at)
+);
+create index on death_guardian (pet_id, expires_at desc);
+
+-- Doenças (04 §8.7). Uma linha por episódio; doença ativa = resolved_at is null.
+create table pet_illness (
+  id           uuid primary key,
+  pet_id       uuid not null references pet(id) on delete cascade,
+  illness_id   text not null,               -- FK lógica p/ content.illness_def (04 §8.7.1)
+  stage        text not null default 'prodromica'
+               check (stage in ('prodromica','ativa','grave','resolvida')),
+  source_pet   uuid references pet(id),     -- rastreamento "pegou de X" (04 §8.7.2); nunca dono
+  dreno_hp     numeric(4,2) not null default 0,   -- snapshot do def no início (balanceamento auditável)
+  started_at   timestamptz not null default now(),
+  treated_at   timestamptz,                 -- primeira cura/receita aplicada
+  resolved_at  timestamptz,
+  led_to_death boolean not null default false    -- marca a causa `doenca` (04 §8.2)
+);
+create index illness_active on pet_illness (pet_id) where resolved_at is null;
+create index illness_source on pet_illness (source_pet) where source_pet is not null;
+
+-- Definição versionada (fonte única como foods.json; cliente e servidor leem igual)
+create table illness_def (
+  id             text primary key,          -- indigestao | resfriado | pulgas | ...
+  name_key       text not null,             -- l10n (D17)
+  drain_per_h    numeric(4,2) not null,
+  prodromic_h    numeric(5,1) not null,     -- fase de aviso antes do dreno (6–12h)
+  transmissible  boolean not null default false,
+  vector         text check (vector in ('contato','gotricula','superficie','incubadora','nenhum')),
+  contagious_h   numeric(6,1),              -- janela contagiosa desde o sintoma
+  curable_home   boolean not null default true,  -- rota gratuita lenta deve SEMPRE existir (04 §8.7.3)
+  symptom_icon   text not null,             -- sprite/animação do sintoma visual (04 §15)
+  content_version integer not null references content_version(version)
+);
+
+-- Parque Nacional (registro + encontros; salas em tempo real vivem no Colyseus, não aqui)
+create table park (
+  id         uuid primary key,
+  name       text not null,
+  biome      text not null,               -- cerrado|mata_atlantica|caatinga|pantanal|amazonia|pampa|restinga...
+  polygon    geometry not null,           -- PostGIS: área do parque
+  cell       text not null,               -- geohash-5 da sede (05 §6: nunca a trilha)
+  shard_id   text not null                -- instância responsável (01 §9.5)
+);
+
+create table park_visit (
+  id         uuid primary key,
+  user_id    uuid not null references app_user(id) on delete cascade,
+  park_id    uuid not null references park(id),
+  checked_in timestamptz not null,        -- após as 3 provas de 05 §6
+  checked_out timestamptz,
+  expires_at timestamptz not null         -- retenção 30 dias (05 tabela LGPD)
+);
+
+create table park_encounter (
+  id          uuid primary key,
+  park_id     uuid not null references park(id),
+  pet_a       uuid not null references pet(id),
+  pet_b       uuid not null references pet(id),
+  minutes     int not null check (minutes between 1 and 240),
+  familiarity int not null,               -- delta aplicado à amizade (04 §24.2)
+  occurred_at timestamptz not null default now(),
+  unique (park_id, pet_a, pet_b, occurred_at)  -- dedupe por janela de encontro
 );
 ```
 

@@ -45,6 +45,14 @@ Total até 2.0: **~70 semanas (~16 meses)**, com 20% de folga → **~19 meses**.
 
 ## 3. Fases, entregas e critérios de aceite
 
+> **Reordenação v1.1 (plano do criador — 2026-12-06):** a execução segue
+> **B0** (decisões/docs; contratação de arte em paralelo) → **B1** (higiene de repo = P0) →
+> **B2** (Sprint A "reproduzível/mobile") → **B3** (Sprint B "virar jogo" — inclui estado/
+> save/tempo autoritativo, diretor de comportamento docs/02, áudio procedural e mundo físico
+> mínimo) → **B5** (cartão compartilhável/vitrine mínima — aquisição antes de social) →
+> **B4** (variedade visual MVP; genética só depois) → port 470 (só se o A/B cego justificar)
+> → backend P2. As tabelas de fase abaixo permanecem válidas; o que muda é a ordem e os gates.
+
 ### P0 — Fundação (2 semanas)
 
 | Entrega | Aceite |
@@ -57,28 +65,38 @@ Total até 2.0: **~70 semanas (~16 meses)**, com 20% de folga → **~19 meses**.
 
 ### P1 — Vertical slice (6–8 semanas)
 
-Escopo: **1 pet, 1 casa de 2 cômodos, 4 sensores, cérebro 470, fome/sono/brincar, freezer,
-save local. Sem backend, sem morte, sem reprodução.**
+Escopo: **1 pet, 1 casa de 2 cômodos, 4 sensores, cérebro 470 (→ **condicional**: só se o
+A/B cego do diretor justificar; senão 144 + docs/02), fome/sono/brincar, freezer,
+save local. Sem backend, sem morte, sem reprodução.** Novidades de escopo (decisão do
+criador — 2026-12-05): quintal vira parte da vertical (é onde o "parecer vivo" acontece), e
+o dia/noite real é barato o bastante para entrar já aqui. Revisado 2026-12-06 (plano v1.1):
+**áudio procedural por genoma entra na vertical**, não "depois".
 
 | Entrega | Aceite |
 |---|---|
-| Brain 470 determinístico + snapshot local | teste de determinismo passa |
-| Sensores com opt-in e degradação | desligar sensor não quebra nada |
+| Brain determinístico (144 ou 470 conforme gate 02b §4) + snapshot local | teste de determinismo passa |
+| Sensores com opt-in e degradação (v1: luz, bateria, acelerômetro, passos opt-in — 03 §3) | desligar sensor não quebra nada |
 | Casa com grade 1×1 e 2×2, cama/freezer | editar, salvar, reabrir idêntico |
+| Quintal 8 tiles + `want_outside` no LIF + toggle de câmera dentro↔fora (02 §5.1, 08 §5.4a) | pet sai e volta sozinho em cena; portão bloqueável = bug |
+| Dia/noite pelo relógio real (03 §3.0a) | abrir às 22h = noite na tela; transição suave entre faixas |
+| Clima procedural offline (Markov por seed, 03 §3.0a) | mesma célula/dia = mesmo céu; chuva empurra pet p/ dentro |
 | Loop de fome/energia/estresse | 30 min de jogo sem tocar = pet reclama, não morre |
+| Diretor de comportamento (docs/02) + cena de retorno | emoção sem HUD ≥ 80% com 3 observadores |
+| Vocalização procedural por genoma (04 §23) | dono reconhece o bicho pelo som em ≥ 3 de 5 testes |
 | 60 fps no Moto G 2022 | profiler < 16 ms, sem GC por frame |
 
 **Gate G1:** se o pet não parecer "vivo" em 5 min de teste com 3 pessoas, **parar e ajustar o
-cérebro antes de seguir** (não adicionar features).
+cérebro antes de seguir** (não adicionar features). Teste específico do quintal: um dos 3
+deve comentar espontaneamente algo que o pet fez lá fora ("ele foi olhar a chuva").
 
 ### P2 — Beta fechado (10–12 semanas)
 
 | Entrega | Aceite |
 |---|---|
 | Backend v1: auth guest/OTP, state, actions, brain sync, ledger-lite | 20 testadores jogando 2 semanas |
-| Idade, digestão real, ausência, morte, memorial | simulação de 90 dias bate as metas (04 §15) |
+| Idade, digestão real, ausência, morte, memorial | simulação de 90 dias bate as metas (04 §17) |
 | Notificações locais + push | aviso chega com app fechado |
-| 20 comidas, 10 móveis, 3 casas | conteúdo sem placeholder |
+| 20 comidas, 10 móveis (expansão de casa funcional — 04 §16.1), ~8 ícones de sentimento (04 §15) | conteúdo sem placeholder |
 | Anti-cheat básico (03 §7) | tentativa de snapshot adulterado é clampada |
 
 **Gate G2:** crash-free ≥ 99%, D7 do beta ≥ 25%, nenhuma duplicação de moeda/ovo em 2
@@ -89,7 +107,9 @@ semanas. Se falhar, não lançar.
 | Entrega | Aceite |
 |---|---|
 | Loja: ícone, screenshots, vídeo 30 s, ficha PT/EN | revisão aprovada |
-| Cosméticos (10), 30 comidas, 20 móveis, 5 casas | compra sandbox OK |
+| **ASO "Mirim" (plano v1.1, item 10):** palavra comum = descobrível zero sozinho — título `Mirim` + subtítulo **"seu bicho de bolso"** (PT) / "your pocket pet" (EN), keywords (`tamagotchi-like`, `virtual pet`, `bicho virtual`, `pet game offline`), ícone legível a **48 px** (silhueta do pet, não logo tipográfico) | busca por "bicho virtual" na Play BR entra top 20 em 60 dias (meta mensurável) |
+| **Play Data Safety coerente com PRIVACY.md:** sensores agregados on-device, **sem upload de acelerômetro bruto**, TTLs e export/delete espelhando 05 §10.1/§10.3 (LGPD art. 18) | formulário aprovado sem pendência; diff PRIVACY.md ↔ Data Safety = zero |
+| Cosméticos (10), 30 comidas, 20 móveis, tiers de casa + loja de expansão (04 §16.1), ~18 ícones de sentimento | compra sandbox OK; sentimento nunca vira alerta de cobrança (08 §5.4b) |
 | LGPD completo (05 §12) | checklist 100% |
 | Tutoriais, onboarding < 90 s | 80% dos testadores entendem sem ajuda |
 | Suporte (FAQ + Discord + e-mail) | resposta < 48 h |
@@ -106,8 +126,9 @@ aquisição e corrigir antes de investir em marketing.
 | Amizade dono↔pet e pet↔pet | 3 eixos visíveis, decaimento testado |
 | Visitas assíncronas entre casas | visitante não escreve no dono |
 | Reprodução condicional + cortejo | 0,3–0,6 ovo/pet/semana no simulador |
-| Ovos, raridade, genealogia | distribuição de raridade dentro de ±10% |
-| Incubadora própria + aluguel com escrow | ovo nunca muda de dono |
+| Ovos, raridade, genealogia | distribuição de raridade dentro de ±10%; herança de temperamento 3+ gerações testada no simulador (04 §11.1a) |
+| Incubadora própria + aluguel com escrow | ovo nunca muda de dono fora de `egg_sale`; vitrine exige slot físico de incubadora (04 §16) |
+| **Venda P2P de ovos** (escrow + taxa 10% + rating) | nenhum caso de duplicação/órfão em `egg_listing`; estorno sempre possível (04 §10.1, 02 §6) |
 | Memoriais e heirloom | linhagem persistente |
 
 ### P5 — Mundo real (20–24 semanas)
@@ -116,12 +137,17 @@ aquisição e corrigir antes de investir em marketing.
 |---|---|
 | Check-in GPS com prova de caminhada | spoof simples barrado |
 | Parque unificado por região (40 jogadores) | sala estável por 2 h |
+| Bioma real por parque + faixas de transição entre shards | ecótono visível na borda (04 §24.1) |
+| Soltar pet em zona segura + encontros → amizade | `park_encounter` alimenta vínculo (04 §24.2, 02 §8) |
+| Comunicação curada no parque (bolhas/gestos/frase pronta) | zero texto livre; denúncia funcional |
 | Estruturas comerciais + academia | mensalidade no ledger, inadimplência |
 | Aeroporto + viagens | débito e retorno corretos |
 | Títulos de personalidade por IA | custo < US$ 0,01/pet/mês, sem contradição |
 
 **P5 é opcional para o sucesso do jogo.** Se P4 estiver saudável e a operação do parque
-custar mais do que rende, adiar indefinidamente.
+custar mais do que rende, adiar indefinidamente. Critério de encolhimento (04 §24.5): se a
+instância média tiver < 8 players online ou custo/mês de salas acima do teto, o parque passa
+a janelas marcadas de 2 h antes de ser cortado.
 
 ---
 
@@ -187,24 +213,28 @@ Com folga de 20%: **~2.100 h** até 2.0. Em 25 h/semana, **~19 meses**.
 | E-mail OTP | US$ 0,0004 | 1/login | provedor transacional |
 | Storage de assets | R$ 0,10/GB/mês | 2 GB | CDN incluso |
 
-### 5.4 Receita e break-even
+### 5.4 Receita e break-even (recalculado 2026-12-06 — D14 revisada)
 
-Cenário conservador: **2% de conversão**, **ARPPU R$ 25/mês** (cosméticos/casas), loja com
-15% de taxa.
+Cenário realista para o **v1.0 sem social** (D13/D20): conversão **0,8–1,2%** (F2P mobile
+solo, sem plateia/viral de parque), **ARPPU R$ 25/mês** (cosméticos/casas), loja com 15% de taxa.
 
 ```text
-receita líquida/DAU ≈ 0,02 × 25 × 0,85 / 30 ≈ R$ 0,014/dia
-10.000 DAU → ~R$ 140/dia → ~R$ 4.200/mês
+receita líquida/DAU ≈ 0,01 × 25 × 0,85 / 30 ≈ R$ 0,007/dia
+10.000 DAU → ~R$ 70/dia → ~R$ 2.100/mês
 infra 10k DAU → ~R$ 2.000–3.400/mês
-break-even operacional:
-  infra Fase A (VPS, R$ 650–850/mês)  → ~2.000–2.500 DAU
-  infra gerenciada (R$ 2.000–3.400/mês) → ~6.000–8.000 DAU
+break-even operacional (conversão 1%):
+  infra Fase A (VPS, R$ 650–850/mês)    → ~4.500–5.500 DAU
+  infra gerenciada (R$ 2.000–3.400/mês) → ~12.000–15.000 DAU
 ```
 
-Se a conversão for 1% e ARPPU R$ 15, break-even sobe para ~20k DAU — inviável para solo.
-**Conclusão:** o jogo precisa de aquisição orgânica barata (TikTok do pet "vivo") ou o
-modelo não fecha. O plano B é vender o jogo como **premium** (R$ 19,90 uma vez) em vez de
-free-to-play; teste A/B no soft launch.
+O número antigo (2% → ~2.000–2.500 DAU) assumia conversão de jogo social; sem social no
+v1.0 estava otimista ~2×. **Consequências:** (a) manter infra na Fase A (VPS) pelo máximo
+de tempo; (b) a vitrine mínima/cartão compartilhável (Bloco 5 do plano v1.1, README §1.10) é
+**pré-requisito de receita**, não opcional — aquisição orgânica barata (TikTok do pet "vivo")
+precisa de palco; (c) se o break-even não fechar em beta, a alavanca é preço/mix (premium
+R$ 19,90 como plano B, teste A/B no soft launch), **nunca** antecipar parque/GPS/P2P fora de fase.
+Com conversão 0,8% e ARPPU R$ 15, break-even passa de ~25k DAU — nesse cenário premium vira
+a aposta principal.
 
 ---
 
@@ -228,14 +258,24 @@ free-to-play; teste A/B no soft launch.
 
 ## 7. Pipeline de arte e conteúdo
 
+> **Atualização 2026-12-05:** os sprites do protótipo foram reprovados esteticamente ("feinho")
+> e a via principal de pets passou a ser o **gerador procedural** (dossiê 11), na configuração
+> híbrida do §2.9 dele: renderizador paramétrico melhorado primeiro (degraus D1–D5, só código),
+> atlas autoral depois. **Muitos bichos (~1,9 milhão de combinações nominais, seed única por
+> jogador) são possíveis sem artista**, com custo marginal zero por criatura.
+
 1. **Tilesets comprados** (16×16) definem a paleta; o DNA modular do protótipo já monta o pet
    em 4 direções a partir de JSON.
-2. **Pet**: 4 arquétipos × 3 estágios (filhote/jovem/adulto/sênior visual) × animações
-   (idle, andar, dormir, comer, brincar) ≈ 240 frames — dá para gerar por código + retoques.
+2. **Pet (via adotada):** gerador procedural portado para C# no Unity — fenótipo JSON →
+   montagem em sockets com contorno, luz fake-3D, curvas, padrões em máscara e rosto expressivo
+   (dossiê 11 §2.5). Fase 1 = 1–2 semanas de código, sem arte manual; fase 2 = atlas autoral
+   (~350 frames, 4–6 semanas de pixel artist) plugado no mesmo fenótipo, substituindo as peças
+   paramétricas gradualmente. Os ~240 frames estimados antes viram **opcional**.
 3. **Casa**: 20 móveis em 3 temas; cada móvel é um PNG + metadata (tamanho, tags, comfort).
 4. **Conteúdo**: tudo em JSON (`foods.json`, `items.json`, `houses.json`) com `content_version`;
    publicar = subir versão, cliente baixa manifesto.
-5. **QA de arte**: checklist de recorte, pivô, escala 16 px, sombra, ordem de camada.
+5. **QA de arte**: checklist de recorte, pivô, escala 16 px, sombra, ordem de camada; para o
+   gerador, soma-se o contact sheet de 100 seeds por mudança de atlas/regras (dossiê 11 §5, item 9).
 
 **Regra:** nenhum asset entra no build sem `id` estável e metadados — senão vira dívida.
 

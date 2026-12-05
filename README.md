@@ -1,8 +1,13 @@
-# Dossiê Técnico — Tamagosh
+# Dossiê Técnico — Mirim (ex-Tamagosh)
 
-**Versão:** 1.0 · **Data:** 2026-12-04 · **Escopo:** projeto completo, execução solo
-**Fontes:** `GDD_TAMAGOSH.md`, `hud.md` e leitura do protótipo Unity em
+**Versão:** 1.1 · **Data:** 2026-12-06 · **Escopo:** projeto completo, execução solo
+**Fontes:** `GDD_MIRIM.md` (ex-`GDD_TAMAGOSH.md`), `hud.md` e leitura do protótipo Unity em
 `D:\Projetos\ANDROID\tamagosh\TamagoshUnity` (código + cena + `ProjectSettings`).
+
+> **Rebrand (2026-12-06, D15):** o produto passa de *Tamagosh* para **Mirim**. "Tamagosh" é
+> derivativo de "Tamagotchi" (marca registrada da Bandai) — risco jurídico real e desnecessário.
+> Bundle id: `com.heronizando.mirim`. Verificação INPI (classes 9/41 — "mirim" é palavra comum,
+> preferir marca mista nominativa+logo), domínio e handles antes do soft launch.
 
 Este documento fecha as decisões que o GDD deixou em aberto (§12) e transforma a visão em
 um plano construível. Onde o GDD e o `hud.md` divergem, o dossiê aponta a divergência e
@@ -14,6 +19,79 @@ adota uma regra única.
 > visual atual e o gerador procedural validado estão em
 > [`10-variedade-visual.md`](10-variedade-visual.md) e
 > [`11-gerador-procedural.md`](11-gerador-procedural.md).
+>
+> **Decisão de arte (2026-12-05):** os sprites atuais foram reprovados esteticamente. O
+> caminho adotado é o gerador procedural com renderizador melhorado (degraus D1–D5 do
+> dossiê 11 §2.5 — contorno, luz fake-3D, curvas, padrões em máscara, rosto expressivo e rig
+> de animação), entregando **muitos bichos via seed única por jogador** sem depender de
+> artista; o atlas autoral (dossiê 11 §4.2) entra depois, sobre o mesmo fenótipo JSON.
+>
+> **Decisões sociais/econômicas (2026-12-05):** (a) **partículas procedurais por raridade**
+> aprovadas como degrau D4½ (estrelas, halo, faíscas, fumacinha leve — dossiê 11 §2.7);
+> (b) **comercialização P2P de ovos** aprovada com escrow, taxa da casa de 10% e vitrine com
+> **árvore genealógica de 3 gerações pesando no temperamento herdado** (dossiês 04 §10.1 e
+> §11.1a, 02 §6, 06 P4). Regra inegociável mantida: raridade nunca é comprada nem anunciada
+> antes de chocar. Backlog de melhorias do sistema de ovos registrado em 04 §10.2 (E1–E10;
+> MVP: casca procedural, certificado de linhagem, diário da incubadora, custo honesto,
+> anti-fazenda de cooldowns) e fluxo de UI em 08 §5.3.
+>
+> **Decisões de casa/mundo (2026-12-05):** (a) **tiers de casa** pequeno → médio → mansão,
+> com camas, slots de incubadora e quintal derivados de móveis/template — ovo só entra na
+> vitrine com slot físico de incubadora (04 §16, 02 §5.1); (b) **quintal** onde o pet fica
+> **por escolha própria** (LIF decide dentro/fora; o jogador só alterna a câmera ou abre a
+> porta — 03 §1, 08 §5.4a); (c) **dia/noite pelo relógio real do jogador** (03 §3.0a) e
+> **clima procedural determinístico** por célula geográfica, substituído por Open-Meteo
+> quando há GPS (03 §3.0a, D11/D22). Quintal + dia/noite + clima offline entram na vertical
+> slice P1 (06 §3).
+>
+> **Decisões de leitura emocional e loja (2026-12-05):** (a) **~18 sentimentos com ícone
+> animado sobre o pet** (fome, frio, medo, tédio, saudade, ciúme, orgulho…), derivados dos
+> vitais + LIF + clima, máx. 2 simultâneos, debounce de 10 min, temperamento modula limiares,
+> dono-only para estresse/saudade/dor (04 §15, 03 §3.0a, 02 `feeling_def`/`pet_feeling_log`,
+> UX em 08 §5.4b); (b) **casa sempre começa pequena e a loja vende expansão funcional** —
+> camas extras, geladeiras maiores, armário, incubadora, aquecedor e upgrade de tier linear
+> (04 §16.1). Progressão da casa = progressão do jogador; slots visíveis e moderáveis.
+>
+> **Revisão de lacunas (2026-12-05, 04 §21–§23):** fechadas as ausências que o dossiê
+> ainda tinha — **moderação** (filtro de nomes/bio, sem chat livre na v1, visita curada),
+> **integridade econômica do mercado** (fee mínimo + piso de preço anti-lavagem, colusão
+> com revisão manual), **áudio/háptica** (SFX curtos, vocalização procedural por tamanho
+> do genoma, háptica leve desligável) e perguntas abertas C6–C8. Offline foi verificado:
+> já coberto em 01/08 (local-first). Acessibilidade e i18n já tinham donos (08 §8, D17).
+>
+> **Morte aprimorada (2026-12-06, 04 §8):** corrigida contradição entre as condições antigas
+> (§3.2 exigia ausência + saúde 0 simultâneos — inalcançável para quem joga todo dia). Agora:
+> máquina de estados (saudável→debilitado→crítico→despedida→falecido), causas nomeadas
+> (`inania`, `descuridio`, `intemperie`, `agressao`, `passagem`), "último fôlego" por vínculo,
+> despedida resgatável 24 h, guardiões (sitter/visita solidária/ninho-albergue) e custódia —
+> conta abandonada nunca mata. Esquema: `pet.life_state`, `memorial.cause*`, `death_guardian`.
+>
+> **Doenças (2026-12-06, 04 §8.7):** "doente" deixou de ser só um ícone de sentimento e virou
+> subsistema: catálogo de 12 doenças com gatilho, dreno e cura; estágios prodrômico→ativa→grave
+> (sempre com aviso antes do dreno); transmissão lenta e legível (contato/gotícula/superfície/
+> incubadora); veterinário como sink opcional que **nunca** gateia sobrevivência (toda cura tem
+> rota gratuita lenta); causa `doenca` na máquina de morte. v1 = 6 doenças sem transmissão (C9).
+> Esquema: `pet_illness`, `illness_def` (02 §8). UX em 08 §5.4c.
+>
+> **Parque Nacional — regras de mundo (2026-12-05, 04 §24, 02 §8, 08 §5.6):** campo aberto
+> contínuo com shards costurados por faixas de transição; **bioma real da região** (coluna
+> `biome` + PostGIS); soltar pet só em zona segura com LIF autônomo e encontros que viram
+> amizade/reprodução; comunicação curada em escada (bolhas de sentimento → gestos → frase
+> pronta ~30/idioma), chat texto livre fora de v1–v3; segurança física (zero recompensa por
+> velocidade/distância); kill criterion de custo/população de instância.
+>
+> **Plano de melhoria v1.1 — consolidação (2026-12-06):** 10 itens da revisão independente
+> aplicados aos docs: (1) FTUE tela a tela com ritual do nome e meta hatch→name→feed < 3 min
+> (`docs/03-ftue.md`); (2) catch-up **O(1)** — vitais como funções puras de Δt, LIF só em
+> foreground (01 §5a); (3) anti-cheat de tempo contra rollback de relógio via
+> `elapsedRealtime` + server anchor (05 §3.4); (4) save com double-buffer + journal —
+> corrupção é bug P0, nunca narrativa (03 §8); (5) frame rate adaptativo 60/30/10 em vez de
+> 60 fixo (01 §3.5); (6) notificações como superfície de produto: copy sem culpa, quiet
+> hours, timing do `POST_NOTIFICATIONS` no F6 (08 §7); (7) tabela fontes×pias com horizonte
+> de compra-alvo (04 §12.0); (8) métricas de legibilidade em produção + funil canônico
+> (04 §18.1); (9) pipeline de conteúdo remoto para live-ops barato (04 §19.1); (10) ASO de
+> "Mirim" (palavra comum) e Play Data Safety coerente com PRIVACY.md (06 P3). Menções
+> honrosas já cobertas: acessibilidade (08 §8) e cold start com cache de rig (01 §3.5).
 
 ---
 
@@ -41,7 +119,7 @@ para lançar.
 | Engine | Unity **6000.3.29f1**, URP 2D, Input System, Cinemachine, AI Navigation, Splines, TextMeshPro |
 | Cena | `Assets/Scenes/TamagoshPreview.unity`, câmera ortográfica em `size = 8`; `hud.md` §4.3 recomenda 8 (o GDD ainda fala em 18 — ver §1.3) |
 | Cérebro | `TamagoshBrain.cs`: **12 canais sensoriais**, 7 populações interneurônios × 12 neurônios, 6 populações motoras × 10, passo LIF de 50 ms, `tau_m = 80 ms`, pesos plásticos 13×7 |
-| Sensores | Acelerômetro, giroscópio, barômetro, luz, bússola e bateria via Input System, com detecção de disponibilidade e liga/desliga individual |
+| Sensores | Acelerômetro, giroscópio, luz e bateria via Input System, com detecção de disponibilidade e liga/desliga individual. **Corte v1 (2026-12-06):** barômetro e bússola fora — baixa disponibilidade, impacto ~0, custo de permissão/LGPD (03 §3) |
 | Casa | 2 cômodos em grade **1×1**, `maxBeds = 2`, itens Cama/Freezer/Academia/Computador/Incubadora, limites de caminhada em retângulos fixos no código |
 | Genética | `CreatureDNA` com 4 presets + gerador procedural — **apenas visual** (sem herança, sem raridade jogável) |
 | HUD | Construída em código (uGUI), `1080×1920`, `matchWidthOrHeight = 0.5`, orientação automática, zoom de câmera clampeado em 2–8 |
@@ -68,7 +146,7 @@ para lançar.
 
 | Camada | Escolha | Por quê |
 |---|---|---|
-| Cliente | **Unity 6.3 LTS + URP 2D + IL2CPP ARM64** | Já é o protótipo; um único código para Android hoje e iOS depois |
+| Cliente | **Unity 6.3 LTS + URP 2D + IL2CPP ARM64** | Já é o protótipo; um único código para Android hoje e iOS depois (reavaliação formal em §1.9, decisão D25) |
 | Persistência local | **SQLite** (`sqlite-net-pcl`) + arquivos binários para o cérebro | Consultas por pet/dia, migração versionada, funciona offline |
 | Backend | **TypeScript**: Fastify + Drizzle ORM + `pg-boss` + Zod, monólito modular | Um idioma, tipagem fim-a-fim, ecossistema de WebSocket maduro, contratação fácil |
 | Banco | **PostgreSQL 16** | Transações ACID para o ledger, `jsonb` para layouts, CTE recursiva para genealogia |
@@ -89,23 +167,28 @@ para lançar.
 | D1 | Plataforma | **Android primeiro**; iOS só depois de retenção D7 ≥ 25% e receita que pague o port |
 | D2 | Orientação/tela | **Paisagem travada**, canvas `1280×720`, `matchWidthOrHeight = 1` (conforme `hud.md`) |
 | D3 | Câmera | Presets **Close 2 / View 4 / Edit 6 / Wide 8**; o `18` do GDD está obsoleto para a arte atual |
-| D4 | Cérebro | **Local, 20 Hz, determinístico por seed do genoma**; topologia Pestinha adaptada (470 neurônios) |
+| D4 | Cérebro | **Local, 20 Hz, determinístico por seed do genoma**; topologia Pestinha adaptada (470 neurônios). **Determinismo honesto (revisado 2026-12-06):** float LIF diverge ARM↔x86; plasticidade quebra replay exato → o servidor valida **bounds**, não replay (03 §6.1). O port 144→470 só acontece se o A/B cego de legibilidade do diretor (docs/02) justificar |
 | D5 | Sync neural | **Snapshot protobuf delta a cada 3 min** em foreground e ao pausar; servidor valida limites |
 | D6 | Tempo | **Servidor autoritativo** com `lease` de 30 min para jogo offline; ações offline limitadas a 72 h |
 | D7 | Save | **SQLite local + Postgres remoto**; o servidor guarda o estado canônico e o último snapshot válido |
 | D8 | Economia | **Ledger de dupla entrada**, moeda inteira, `idempotency_key` em toda transação; **sem troca de itens entre jogadores no v1.0** |
-| D9 | Morte | **Só por negligência** (nunca por calendário); sênior é terminal mas indefinido, com "Passagem" opcional |
+| D9 | Morte | **Só por negligência** (nunca por calendário/idade/offline); máquina de estados com despedida resgatável, causas nomeadas e custódia p/ conta abandonada (04 §8, revisado 2026-12-06); sênior tem "Passagem" opcional. **Escada de fuga (revisado 2026-12-06):** a negligência prolongada termina em `fugiu` (recuperável na 1ª vez), não em morte direta — ver 04 §7a |
 | D10 | Visão | **100% on-device no v1** (ML Kit/TFLite); nuvem só para reclassificação opt-in, limitada |
 | D11 | Clima | **Cache por célula geohash-5, TTL 3 h**, Open-Meteo (conferir licença comercial) |
 | D12 | Widget | **Fora do v1**; notificações locais agendadas + push para avisos de ausência |
 | D13 | Social | **Fase 2** (amizade, visitas assíncronas, reprodução); parque em tempo real só na Fase 3 |
-| D14 | Monetização | **Cosméticos, casas e QoL**; sem venda de raridade, moeda forte ou vantagem competitiva |
-| D15 | Nome | "Tamagosh" permanece como *working title*; verificar marca/domínio antes do soft launch |
+| D14 | Monetização | **Cosméticos, casas e QoL**; sem venda de raridade, moeda forte ou vantagem competitiva. **Break-even recalculado (2026-12-06):** conversão **0,8–1,2%** no v1.0 (sem social, sem plateia — D13/D20), não 2% (06 §5.4). Se não fechar: vitrine/cartão compartilhável (docs/05) antes de qualquer antecipação de social |
+| D15 | Nome | **Mirim** (rebrand aprovado pelo criador em 2026-12-06; ex-working-title "Tamagosh", descartado por proximidade com "Tamagotchi"/Bandai). Bundle id `com.heronizando.mirim`. Pendências: INPI classes 9/41 (marca mista), domínio, handles — antes do soft launch |
 | D16 | Idade mínima | **13+** com *age gate*; abaixo disso bloqueado (LGPD art. 14 simplificada) |
 | D17 | Idiomas | pt-BR no lançamento; en/es por arquivo de localização desde o início |
 | D18 | Multi-dispositivo | **1 sessão ativa por conta**; troca de aparelho exige confirmação por e-mail |
 | D19 | Anti-cheat | **Play Integrity + validação de snapshots + autoridade de tempo**; sem ofuscação pesada |
 | D20 | Escopo do v1.0 | Fases 1–2 do GDD (solo + social assíncrono) **sem parques/GPS**; parque é v1.1 |
+| D21 | Casa e quintal | **Tiers pequeno/médio/mansão** com camas, incubadoras e quintal derivados de móveis/template; pet fica dentro/fora **por escolha do LIF**, jogador só alterna câmera ou abre a porta (02 §5.1, 04 §16, 08 §5.4a) |
+| D22 | Tempo e clima da cena | **Dia/noite = relógio real do jogador** (4 faixas interpoladas); **clima procedural determinístico por célula+dia** quando sem GPS/offline, Open-Meteo quando com consentimento (03 §3.0a) |
+| D23 | Sentimentos | **~18 estados derivados com ícone animado sobre o pet** (máx. 2 simultâneos, debounce 10 min, temperamento modula limiares; dono-only para estresse/saudade/dor). Saída legível do LIF, nunca entrada (04 §15, 03 §3.0a, 08 §5.4b) |
+| D24 | Loja da casa | **Todos começam na casa pequena**; a loja vende expansão funcional (cama extra, geladeira maior, armário, incubadora, aquecedor) e upgrade de tier linear pequeno→médio→mansão — não casas prontas como cosmético (04 §16.1) |
+| D25 | Engine | **Unity 6.3 LTS confirmada** (ver §1.9 para a reavaliação formal); gatilhos de reavaliação definidos — só migrar se um deles disparar |
 
 ### 1.3 Divergências encontradas nos documentos
 
@@ -137,8 +220,10 @@ para lançar.
 | 50k DAU | **US$ 600–1.200** + suporte |
 | Custo fixo inicial | **< R$ 2.000** (Play Console US$ 25, tilesets, fontes) |
 
-Break-even com cosméticos a 2% de conversão e ARPPU de R$ 25 fica em **~2.000–2.500 DAU**
-com a infra da Fase A (VPS) e **~6.000–8.000 DAU** se a infra gerenciada entrar cedo.
+Break-even com cosméticos: conversão **0,8–1,2%** no v1.0 (sem social — D14 revisada
+2026-12-06) e ARPPU de R$ 25 fica em **~4.500–5.500 DAU** com a infra da Fase A (VPS) e
+**~12.000–15.000 DAU** se a infra gerenciada entrar cedo. O cartão compartilhável (docs/05)
+é pré-requisito de receita, não opcional.
 
 ### 1.6 Riscos que podem matar o projeto
 
@@ -169,3 +254,41 @@ com a infra da Fase A (VPS) e **~6.000–8.000 DAU** se a infra gerenciada entra
 4. **Orçamento:** há verba para freelancer de arte/backend ou é 100% solo?
 5. **Nome:** "Tamagosh" fica ou entra na lista de naming antes do soft launch?
 6. **Parque:** o parque unificado é diferencial de lançamento ou pode ser v1.1? (recomendo v1.1)
+
+### 1.9 Reavaliação formal da engine (D25 — 2026-12-05)
+
+A pergunta "Unity é mesmo a melhor opção?" foi refeita contra os requisitos que o dossiê
+acumulou (LIF local a 20 Hz, SQLite offline, protobuf, URP 2D + rig, partículas por
+raridade, dia/noite/clima, widgets/notificações, parque Fase 3+). Veredito: **sim, Unity
+6.3 LTS continua sendo a escolha correta para este projeto** — não por inércia, mas porque
+os três requisitos que mais pesam apontam para ela:
+
+| Requisito decisivo | Unity 6.3 | Godot 4.x | Defold |
+|---|---|---|---|
+| Cérebro LIF em C# puro (`Core` sem `UnityEngine`) com port trivial do POC Python | ✅ nativo | ⚠️ GDScript lento p/ 470 neurônios; C# só no build .NET, ecossistema mobile menor | ❌ Lua/JNI |
+| Mobile Android maduro (IL2CPP ARM64, `POST_NOTIFICATIONS`, Play Integrity, ML Kit/TFLite) | ✅ pacotes oficiais | ⚠️ iOS/export e plugins de terceiros historicamente frágeis; ML Kit exige bridge | ✅ leve, mas ecossistema pequeno |
+| 2D tooling do plano de arte (URP 2D Light for Masking p/ luz fake-3D, Sprite Skin/bone 2D p/ viradas D5, ParticleSystem p/ D4½) | ✅ tudo first-party | ✅ bom, menos integrado a lighting mask | ⚠️ manual |
+| Custo de licença | ✅ grátis até US$ 1 mi/ano (faixa Runtime Fee removida em 2024) | grátis MIT | grátis |
+| O protótipo já existe em Unity (`TamagoshPreview.unity`, 09) | ✅ zero port | ❌ reescrever cena/shader Toon | ❌ reescrever |
+
+**Por que não as alternativas:** *Godot* é genuinamente melhor para um 2D puro e leve, mas
+perde exatamente onde este projeto é incomum — C# fim-a-fim com o cérebro determinístico,
+ML Kit on-device e Play Integrity — e o protótipo existente seria descartado. *Unreal* é
+overkill para 2D mobile. *Defold/libGDX* exigiriam reescrever o gerador/animação em
+ecossistemas menores. *Flutter/RN* não servem ao loop de simulação em tempo real.
+
+**Custos aceitos conscientemente:** binário inicial maior (~25–35 MB), editor pesado em
+notebook modesto, e memória runtime acima de Godot/Defold. Mitigação já prevista: IL2CPP
+com `link.xml` enxuto, assets via Resources+Addressables só quando necessário, e o teste de
+pacote APK ≤ 40 MB como critério de aceite em P1 (06 §3).
+
+**Gatilhos de reavaliação (só migrar se um disparar):**
+1. A taxa de instalação→primeiro-choco cair >15% atribuível ao tamanho/performance do
+   build Unity em aparelhos de entrada (Android Go / 2 GB RAM);
+2. Unity reintroduzir cobrança que atinja a faixa de receita do projeto;
+3. O pipeline de arte migrar definitivamente para atlas estático sem rig (elimina a única
+   vantagem técnica restante sobre Godot).
+
+Enquanto nenhum gatilho ocorrer, a decisão D25 está fechada e não deve ser reaberta —
+trocar de engine na Fase 1 custaria ~6 semanas e destruiria o único ativo de código que já
+existe (a cena de preview).

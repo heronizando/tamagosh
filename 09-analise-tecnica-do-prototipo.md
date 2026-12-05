@@ -404,7 +404,7 @@ sugere. O protótipo prova **direção de arte e viabilidade visual**, não os s
 | A2 | Tirar `BuildPreviewScene()` do build; gerar cena só por menu | build não altera `Assets/` |
 | A3 | Travar paisagem, canvas `1280×720` match 1, safe area | UI legível em 3 aparelhos |
 | A4 | Build Android (IL2CPP/ARM64, target 35, keystore, bundle id) | APK instalado e jogável |
-| A5 | `targetFrameRate = 60`, renderScale 1.0, MSAA off, HDR off | 60 fps estáveis; sem blur |
+| A5 | Frame rate **adaptativo** 60 (interagindo) / 30 (idle) / 10 (dormindo), renderScale 1.0, MSAA off, HDR off (plano v1.1 item 5; substitui "60 fixo") | sem blur pixel 1:1; mAh/sessão medido e < 4%/h em idle |
 | A6 | Destruir texturas/sprites/materiais antigos na troca de espécie | memória estável em 50 trocas |
 | A7 | Remover código/assets 3D e packages não usados | build < 70 MB |
 | A8 | 1 teste EditMode: determinismo do brain com seed fixa | CI verde |
