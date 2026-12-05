@@ -618,3 +618,81 @@ novidade se cada uma tiver efeito e personalidade próprios.
 | C3 | Academia já no v1? | Não; só quando houver parque (P5) |
 | C4 | Doce vicia demais? | Testar no simulador; se > 50% da dieta, nerfar +18 → +12 |
 | C5 | Sênior indefinido pode encher a casa? | Limite `pets ≤ camas × 2` e Passagem voluntária |
+| C6 | Nome do pet tem filtro? | Sim: lista de profanidade + limite 16 chars; renomear grátis 1×/90 dias (08 §5.1) |
+| C7 | Mercado tem piso de preço e fee mínimo? | Sim: piso por raridade estimada pós-eclosão + fee mínimo em moedas (evita lavagem de moeda via ovos baratos) |
+| C8 | Pets herdam sensibilidade ao frio/calor dos avós? | Não no v1 — só temperamento herda pela árvore (11.1a); traços físicos ficam no genoma visual |
+
+---
+
+## 21. Lacunas cobertas nesta revisão (2026-12-05)
+
+Itens que não estavam especificados em lugar nenhum e foram fechados aqui ou em docs
+irmãos. Cada linha aponta onde vive a regra:
+
+| # | Lacuna | Onde foi resolvida |
+|---|---|---|
+| L1 | **Offline**: o que acontece sem conexão (jogável? punido?) | **Já coberto** — 01 §4/§(falhas), 08 §6: local-first, servidor fora = "modo caseiro", morte só com tempo canônico |
+| L2 | **Moderação social** (nomes, bio, mensagens, visita de casa) | novo §22 abaixo + 05 (LGPD/denúncia) |
+| L3 | **Anti-inflação da economia P2P** (botijo de ovos baratos, colusão) | novo §22.3 + taxa/fee mínimo (§22.2) |
+| L4 | **Áudio e feedback háptico** | novo §23 |
+| L5 | **Filtro de nomes de pet** | §22.1 |
+| L6 | **Piso de preço e fee mínimo no mercado** | §22.2 |
+| L7 | **Exportação/exclusão de conta (LGPD)** já cobre backup de progresso? | 05 §(direitos) + nota em §22.4 |
+
+---
+
+## 22. Moderação e proteção social (decisão nesta revisão — 2026-12-05)
+
+O jogo tem três superfícies onde jogadores escrevem ou trocam valor: nomes, mercado P2P e
+visitas à casa. Nenhuma pode ficar sem regra.
+
+### 22.1 Nomes (pet, criador/motivo da criação, bio curta)
+
+- Filtro de profanidade pt-BR/en/es na escrita (lista versionada em `content`, não no app).
+- Limite: pet 16 chars, criador 24, bio 80. Sem URLs, @menções ou contato embutido.
+- Renomear pet: grátis 1× a cada 90 dias; depois via item QoL da loja (nunca afeta genoma).
+- Violação confirmada → nome volta para apelido gerado ("Pet #4821") + aviso; reincidência
+  segue a escada de punição de 05.
+
+### 22.2 Mercado de ovos — integridade econômica
+
+- **Fee mínimo** além dos 10% (`fee_bp` de 02 §6): piso absoluto em moedas por listagem,
+  para inviabilizar "vender ovo por 1 moeda" como canal de lavagem entre contas coniventes.
+- **Piso de preço pós-eclosão**: o comprador só vê raridade depois de chocar (regra
+  inegociável), mas o *pagamento* do escrow é liberado com base no fenótipo real; anúncio
+  abaixo do piso da classe estimada da linhagem é bloqueado na criação da listagem.
+- Rate limit de listagens por conta/dia e cooldown por par (E8, §10.2) já cobrem botijo.
+- Denúncia de fraude na tela do pedido (ovo morto/inviável ≠ descrição) alimenta o rating
+  do vendedor e a garantia E9.
+
+### 22.3 Colusão e multi-conta
+
+- Mesma conta Google/device fingerprint aparecendo como vendedor e comprador repetidamente
+  → listagens entram em revisão manual (fila simples, solo-friendly: flag + decisão minha).
+- Não perseguir perfeitamente no v1; o custo de fraudar precisa ser maior que o ganho, e o
+  fee mínimo + piso fazem isso na prática.
+
+### 22.4 Visitas à casa e conteúdo gerado
+
+- Visita assíncrona (Fase 2) mostra só: pets, casa decorada, memorial público se habilitado.
+- Nenhum chat livre na v1 — interações sociais são curadas (aceno, deixar petisco). Chat
+  texto livre exige pipeline de moderação que um solo dev não deve operar no lançamento.
+- Exportação de conta (LGPD, 05) inclui o histórico do jogador mas nunca dados de terceiros
+  vinculados (ovos comprados exportam só o hash do genoma, não a identidade do vendedor).
+
+---
+
+## 23. Áudio e háptica (decisão nesta revisão — 2026-12-05)
+
+Feeling "vivo" depende tanto de som quanto de sprite; estava ausente do dossiê inteiro.
+
+- **Paleta sonora minimalista**: 1 tema ambiente dia/noite (variação de intensidade pelo
+  clima), SFX curtos por ação (comer, carinho, porta do quintal, ovo rachando). ~30 SFX no
+  lançamento; banco CC0 licenciado no MVP, substituição gradual por sons autorais.
+- **Voz do pet**: sem fala; vocalização procedural curta (pitch ligado ao tamanho do corpo
+  do genoma — bicho pequeno chia, grande ronrona grave). Barato e reforça a unicidade.
+- **Háptica leve**: pulso curto em carinho confirmado, duplo-pulso quando um sentimento
+  forte surge (medo/frio), tick no diário da incubadora. Mobile-first (Android `Vibrator`);
+  desligável em Acessibilidade (08 §8).
+- Regra anti-ansiedade: notificações e alertas internos **nunca** usam som alarme agressivo
+  — o tom do projeto é cuidado, não culpa (§15, 08 §7).

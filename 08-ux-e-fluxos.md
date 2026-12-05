@@ -44,7 +44,7 @@ houver conflito de número, vale o `hud.md`; onde houver conflito de fluxo, vale
 | Tela | Acesso | Conteúdo | Princípio |
 |---|---|---|---|
 | **Pet (home)** | app abre | pet, humor, ações | 90% do tempo aqui |
-| **Perfil** | toque no nome | estágio, 3 camadas, eixos, genealogia, memorial | leitura, sem edição |
+| **Perfil** | toque no nome | estágio, 3 camadas, eixos, genealogia, memorial | leitura, sem edição; renomear (filtro de conteúdo, 04 §22.1) é a única ação editável aqui |
 | **Casa / Editar** | botão Casa | grade, móveis, troca de tema | modo explícito, com "concluir" |
 | **Alimentar** | botão Comida | freezer (7), catálogo, câmera | 3 abas, sem scroll infinito |
 | **Dieta** | perfil | pontos por categoria, físico | transparência |

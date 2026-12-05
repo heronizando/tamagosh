@@ -46,6 +46,13 @@ adota uma regra única.
 > UX em 08 §5.4b); (b) **casa sempre começa pequena e a loja vende expansão funcional** —
 > camas extras, geladeiras maiores, armário, incubadora, aquecedor e upgrade de tier linear
 > (04 §16.1). Progressão da casa = progressão do jogador; slots visíveis e moderáveis.
+>
+> **Revisão de lacunas (2026-12-05, 04 §21–§23):** fechadas as ausências que o dossiê
+> ainda tinha — **moderação** (filtro de nomes/bio, sem chat livre na v1, visita curada),
+> **integridade econômica do mercado** (fee mínimo + piso de preço anti-lavagem, colusão
+> com revisão manual), **áudio/háptica** (SFX curtos, vocalização procedural por tamanho
+> do genoma, háptica leve desligável) e perguntas abertas C6–C8. Offline foi verificado:
+> já coberto em 01/08 (local-first). Acessibilidade e i18n já tinham donos (08 §8, D17).
 
 ---
 
