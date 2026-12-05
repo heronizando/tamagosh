@@ -17,9 +17,11 @@ app_user ──┬── auth_identity
            ├── house ── house_item ── house_tile
            │             ├── bed
            │             ├── freezer ── freezer_slot
-           │             └── incubator ── incubator_rent
+           │             ├── incubator ── incubator_rent
+           │             └── yard (quintal, 02 §5.1)
            ├── pet ── genome ── lineage
            │    ├── brain_snapshot
+           │    ├── pet_location (dentro/fora — escolha do pet)
            │    ├── pet_event
            │    ├── diet_log
            │    ├── friendship (pet↔pet)
@@ -339,7 +341,43 @@ create table incubator (
   slots    smallint not null default 1 check (slots between 1 and 3),
   speed    numeric(3,2) not null default 1.00 check (speed between 0.5 and 3)
 );
+
+-- quintal: extensão da casa (decisão do criador — 2026-12-05). A casa tem 1 quintal;
+-- o tamanho vem do template (casa_pequeno=8 tiles, medio=16, mansao=32 de largura).
+create table yard (
+  house_id     uuid primary key references house(id) on delete cascade,
+  width        smallint not null check (width between 8 and 40),
+  unlocked_at  timestamptz,                        -- null = ainda não descoberto pelo pet
+  items        jsonb not null default '[]'::jsonb   -- cercas, brinquedos externos (mesmo validador)
+);
+
+-- Onde cada pet está AGORA: dentro | fora | dormindo (na cama). Persistido só quando muda;
+-- a decisão é do cérebro do pet (03 §4), o jogador nunca move o pet à força.
+create table pet_location (
+  pet_id      uuid primary key references pet(id) on delete cascade,
+  zone        text not null check (zone in ('inside','outside')),
+  state       text not null default 'awake' check (state in ('awake','sleeping')),
+  changed_at  timestamptz not null default now()
+);
 ```
+
+### 5.1 Casa, quintal e escolha do pet (decisão do criador — 2026-12-05)
+
+- **Tiers de casa**: `casa_inicial` (2 camas, quintal 8), `casa_media` (4 camas, quintal 16),
+  `mansao` (6–8 camas, quintal 32 + 2º cômodo). Upgrade é compra na loja (`kind='house'`,
+  D14 — dinheiro real pode entrar aqui); move os `house_item` para o novo layout com o mesmo
+  validador de tiles.
+- **Slots são derivados de móveis, não colunas soltas**: camas = `bed` na casa; ovos
+  comercializáveis = `incubator.slots`; comida = capacidade do `freezer`. Sem incubadora,
+  o ovo só existe na fila (máx. 2, §10 de `04`) e **não pode ser anunciado** — a vitrine
+  exige slot físico, o que amarra a economia P2P ao espaço da casa.
+- **Dentro/fora é escolha do pet**: o LIF emite `want_outside` (curiosidade, energia, clima,
+  dia/noite — §11 de `03`). O jogador só **observa** (toggle de câmera dentro↔janela↔quintal)
+  ou abre a porta (ação `door_toggle`, custo zero). Se chover forte e o pet estiver fora, ele
+  volta sozinho — visível na tela, nunca teleportado.
+- **Quintal é cena local, sem tabela de estado por pet**: posição exata vive no snapshot do
+  cérebro; o banco guarda só `zone`/`state` para resolver ausência ("ficou 3 dias sem voltar
+  para comer" → estresse, não morte instantânea).
 
 **Layout JSON** (o mesmo que o cliente envia e o servidor valida):
 
@@ -364,6 +402,9 @@ Validador (servidor e cliente usam a **mesma** função, em C# e TS gerados do m
 5. Porta e cama alcançáveis por BFS a partir da porta (pet não pode nascer preso).
 6. Freezer/incubadora só podem existir se o item correspondente existe.
 7. `layout_version` incrementa; conflito → 409 com o layout atual.
+8. **Quintal** (§5.1): itens de quintal usam a mesma validação de tiles contra `yard.width`;
+   a trilha porta→quintal nunca pode ser bloqueada por item (BFS extra até o portão) —
+   senão o pet que escolheu ficar fora fica preso, violando "a escolha é do pet".
 
 ---
 
@@ -428,6 +469,8 @@ create table egg_listing (
 -- E3 leilões: egg_listing.kind in ('fixed','auction') + tabela egg_bid com anti-sniping;
 -- E9 garantia: egg_sale.txn_partial_refund + janela hatch_health_window (48h);
 -- E1 casca: shell_visual jsonb derivado do hash do genome (não armazenar — recomputável).
+-- Regra de vitrine (04 §14.1): só listar ovo com incubator_slot_id NOT NULL — o slot físico
+-- na casa do vendedor é pré-condição do anúncio (check no serviço, não no schema).
 create index listing_open on egg_listing (price) where state = 'open';
 
 create table egg_sale (

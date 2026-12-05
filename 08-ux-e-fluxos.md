@@ -123,6 +123,29 @@ Comprar: [vitrine] → toca no ovo → gira a casca (visual), lê a árvore → 
 - Undo de 5 passos; "cancelar" restaura o layout anterior.
 - Item novo comprado entra no inventário da casa, não direto no chão.
 - Visitante vê o layout, não edita.
+- **Quintal** (02 §5.1): aba própria no editor ("Casa | Quintal"); o portão nunca pode ser
+  bloqueado — o validador mostra o caminho porta→quintal em tracejado durante a edição.
+
+### 5.4a Dentro/fora e câmera (decisão do criador — 2026-12-05)
+
+O pet escolhe ficar dentro ou fora (cérebro decide, 03 §1); o jogador só assiste ou abre a
+porta. UI mínima para não virar menu:
+
+```text
+[home] pet fora → badge sutil na moldura ("no quintal 🌙") + toque = desliza a cena p/ quintal
+[home] pet dentro → cena padrão; deslizar p/ direita → janela/porta → quintal
+[bottom bar] botão único [🏠/🌳] alterna dentro ↔ onde o pet está agora
+```
+
+Regras de UX:
+
+- Nunca mover o pet à força; "chamar" vira ação `whistle` (empurra `want_outside`, não
+  teleporta). Se ele estiver ocupado (comendo/dormindo), ignora com animação de "hã?".
+- Dia/noite real (03 §3.0a) tinge a cena continuamente; ao abrir o app o jogador vê a hora
+  que é de verdade lá fora — sem "acordar sempre às 9h".
+- Clima visível dos dois lados: chuva dentro = som abafado + janela embaçada; fora = poças,
+  pet volta sozinho se tempestade (momento fofo, nunca punição).
+- Notificações citam o lugar: "ele ficou olhando a chuva da janela", não "status: -5 humor".
 
 ### 5.5 Voltar depois de dias
 

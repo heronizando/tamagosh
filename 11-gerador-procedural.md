@@ -154,6 +154,20 @@ mostrar); no Unity são `ParticleSystem` mínimos (1–2 emissores/pet, max 10 p
 sprite de halo, ativados por `genome.rarity`. O campo `fx` do DNA (fire/sparkles/bubbles)
 escolhe o *tipo*; a raridade escolhe a *intensidade*. Custo: desprezível (< 1 ms/frame).
 
+**Integração com casa/quintal e clima (decisão 2026-12-05 — 04 §14.1, 03 §3.0a):** as
+partículas do pet convivem com partículas ambientais da cena, com prioridades fixas para não
+virar poluição visual:
+
+| Camada | Exemplos | Regra |
+|---|---|---|
+| Ambiente-clima | chuva, neve, neblina, folhas ao vento | só **fora de casa**; dentro = janela embaçada/som abafado, sem partículas sobre o pet |
+| Ambiente-hora | vaga-lumes (noite), poeira iluminada (entardecer) | quintal à noite; máx. 6 sprites; desliga com "reduzir movimento" |
+| Pet-raridade (§2.7) | faíscas, halo, estrelas, fumacinha | sempre visível, mas **some atrás do parallax interno** se o pet está dentro e a câmera está no quintal (nunca renderiza através de parede) |
+
+Regra geral: em qualquer frame há **ou** clima ativo **ou** VFX de pet completo — durante
+tempestade, os efeitos de raridade caem para metade da cadência (a tempestade é o espetáculo).
+Orçamento total de partículas da cena: ≤ 40 sprites simultâneos no Moto G 2022.
+
 ### 2.8 Ovos comercializáveis × gerador (aprovado 2026-12-05)
 
 O gerador fecha o ciclo econômico dos ovos: **ovo = genoma empacotado**, não sprite. Quem

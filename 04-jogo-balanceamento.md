@@ -424,6 +424,8 @@ jogador ativo`; se subir > 20% em 30 dias, aumenta sumidouro (evento, cosmético
 | Chuva | +comfort dentro de casa; −energia no parque; ansiosos +estresse, excêntricos +humor |
 | Calor | +consumo de água/energia; parque mais visitado |
 | Frio | precisa de cobertor/aquecedor; comidas quentes valem +20% |
+| Vento forte | quintal menos atraente; folhas/poeira como partículas ambientes (§11 de `03`) |
+| Tempestade | pet fora volta sozinho; medo em medrosos (+estresse), fascínio em excêntricos |
 | Primavera/verão | +energia basal, eventos sociais |
 | Outono/inverno | +recolhimento, cosméticos sazonais |
 | Passos do dono | +energia, −tédio (cap diário) |
@@ -432,6 +434,47 @@ jogador ativo`; se subir > 20% em 30 dias, aumenta sumidouro (evento, cosmético
 | Bateria baixa | −energia do pet (metáfora) |
 | Carregando | +comfort |
 | Chacoalhar | +estresse (−5 humor) |
+
+### 14.1 Casa, quintal e dia/noite (decisão do criador — 2026-12-05)
+
+**Tiers de casa** (progressão principal de conforto e capacidade — schema em §5.1 de `02`):
+
+| Tier | Camas | Pets vivos | Slots de incubadora | Quintal | Preço alvo |
+|---|---|---|---|---|---|
+| Casa pequena (inicial) | 2 | 4 | 0–1 (incubadora básica) | 8 tiles | grátis |
+| Casa média | 4 | 8 | 1–2 | 16 tiles | 2.000–4.000 moedas ou IAP (D14) |
+| Mansão | 6–8 | 12–16 | 2–3 (incubadoras grandes) | 32 tiles + fonte | 6.000–8.000 ou IAP premium |
+
+- **Cama = teto de pets** (`pets ≤ camas × 2`, C5 de §18) e cama extra é item comprável — a
+  casa é o maior sink de progressão do jogo, exatamente como planejado em §12.2.
+- **Ovo comercializável exige slot físico**: sem incubadora com slot livre, o ovo não entra na
+  vitrine (§10.1). Isso amarra a economia P2P ao espaço da casa: criar uma "fazenda de ovos"
+  significa investir em mansão + incubadoras, que são itens finitos e visíveis — mais fácil
+  de moderar do que um número escondido num campo.
+- **Geladeira/freezer = teto de comida** (já era regra §5); casa maior comporta freezer maior.
+
+**Dentro vs. fora — escolha do pet, câmera do jogador:**
+
+- O LIF decide ir para o quintal (`want_outside`: tédio alto, energia cheia, clima bom,
+  curiosidade) ou voltar (fome, sono, chuva, frio, solidão). Ver §1 e §3.0a de `03`.
+- O jogador **nunca arrasta o pet**; ele alterna a visualização: `dentro ↔ porta/janela ↔
+  quintal` (toggle de 1 toque, presets D3 Close/View já servem). Se o pet está fora e o dono
+  abre a app à noite, vê o pet voltando pela trilha — esse é o momento fofo do loop.
+- Brincar no quintal rende +energia e +amizade menor que o carinho direto; dentro de casa
+  rende mais carinho mas gasta mais `boredom`. Trade-off suave, nunca punição.
+- Visitantes (Fase 2) veem a casa inteira incluindo quintal; pets dormindo não atendem.
+
+**Dia/noite pelo relógio real do jogador** (spec técnica em §3.0a de `03`): 4 faixas
+(amanhecer/dia/entardecer/noite) interpoladas; afeta atividade por temperamento, cores da
+cena, janelas de notificação (nada entre 22h–07h) e eventos (vaga-lumes no quintal à noite,
+neblina de manhã). Sem avanço próprio de tempo: se o jogador fecha o app, a cena congela no
+horário real quando reabre — coerência com D6 (tempo autoritativo).
+
+**Clima procedural** (fallback quando sem GPS, spec em §3.0a de `03`): cadeia de Markov
+determinística por célula geográfica + dia, 6 condições, persistência 3–9 h. Com GPS, dados
+reais via Open-Meteo (D11) substituem o procedural; mesma interface para o cérebro. Efeitos
+de gameplay na tabela acima; efeitos visuais (chuva, vento, poças refletindo as partículas
+de raridade de §2.7 de `11`) no cliente.
 
 ---
 

@@ -245,8 +245,13 @@ cliente guarda: offset = server_time - monotonic_now
   animação curta de "acordar" — nunca erro na cara do jogador.
 
 Ações offline permitidas: dar carinho, brincar, dormir, alimentar do freezer local, editar
-a casa. Ações que **exigem** servidor: comprar, vender, reproduzir, incubar, viajar, resgatar
+a casa (inclusive quintal) e abrir/fechar a porta (`door_toggle`). Ações que **exigem** servidor: comprar, vender, reproduzir, incubar, viajar, resgatar
 ovo. Elas entram na fila e são aplicadas no próximo contato (ou expiram em 72 h).
+
+**Estado de lugar dentro/fora (02 §5.1):** `pet_location.zone` viaja em batch com o snapshot
+(não é ação própria); em conflito de reconciliação vale o último `changed_at`. Offline, o pet
+continua escolhendo dentro/fora localmente; o servidor só usa `zone` para resolver ausência
+(ficou fora sem comida → estresse, não morte instantânea — coerente com §7 de `04`).
 
 ---
 

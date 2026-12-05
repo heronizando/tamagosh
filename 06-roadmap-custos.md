@@ -58,18 +58,24 @@ Total até 2.0: **~70 semanas (~16 meses)**, com 20% de folga → **~19 meses**.
 ### P1 — Vertical slice (6–8 semanas)
 
 Escopo: **1 pet, 1 casa de 2 cômodos, 4 sensores, cérebro 470, fome/sono/brincar, freezer,
-save local. Sem backend, sem morte, sem reprodução.**
+save local. Sem backend, sem morte, sem reprodução.** Novidades de escopo (decisão do
+criador — 2026-12-05): quintal vira parte da vertical (é onde o "parecer vivo" acontece), e
+o dia/noite real é barato o bastante para entrar já aqui.
 
 | Entrega | Aceite |
 |---|---|
 | Brain 470 determinístico + snapshot local | teste de determinismo passa |
 | Sensores com opt-in e degradação | desligar sensor não quebra nada |
 | Casa com grade 1×1 e 2×2, cama/freezer | editar, salvar, reabrir idêntico |
+| Quintal 8 tiles + `want_outside` no LIF + toggle de câmera dentro↔fora (02 §5.1, 08 §5.4a) | pet sai e volta sozinho em cena; portão bloqueável = bug |
+| Dia/noite pelo relógio real (03 §3.0a) | abrir às 22h = noite na tela; transição suave entre faixas |
+| Clima procedural offline (Markov por seed, 03 §3.0a) | mesma célula/dia = mesmo céu; chuva empurra pet p/ dentro |
 | Loop de fome/energia/estresse | 30 min de jogo sem tocar = pet reclama, não morre |
 | 60 fps no Moto G 2022 | profiler < 16 ms, sem GC por frame |
 
 **Gate G1:** se o pet não parecer "vivo" em 5 min de teste com 3 pessoas, **parar e ajustar o
-cérebro antes de seguir** (não adicionar features).
+cérebro antes de seguir** (não adicionar features). Teste específico do quintal: um dos 3
+deve comentar espontaneamente algo que o pet fez lá fora ("ele foi olhar a chuva").
 
 ### P2 — Beta fechado (10–12 semanas)
 
@@ -107,7 +113,7 @@ aquisição e corrigir antes de investir em marketing.
 | Visitas assíncronas entre casas | visitante não escreve no dono |
 | Reprodução condicional + cortejo | 0,3–0,6 ovo/pet/semana no simulador |
 | Ovos, raridade, genealogia | distribuição de raridade dentro de ±10%; herança de temperamento 3+ gerações testada no simulador (04 §11.1a) |
-| Incubadora própria + aluguel com escrow | ovo nunca muda de dono fora de `egg_sale` |
+| Incubadora própria + aluguel com escrow | ovo nunca muda de dono fora de `egg_sale`; vitrine exige slot físico de incubadora (04 §14.1) |
 | **Venda P2P de ovos** (escrow + taxa 10% + rating) | nenhum caso de duplicação/órfão em `egg_listing`; estorno sempre possível (04 §10.1, 02 §6) |
 | Memoriais e heirloom | linhagem persistente |
 

@@ -13,7 +13,7 @@ ele **nunca** cria moeda, item, ovo ou raridade. Isso mantém o pior ataque poss
 |---|---|
 | Humor imediato (feliz, alerta, entediado…) | Idade, estágio, morte, saúde canônica |
 | Reações a sensores e clima | Saldo, compras, vendas, mensalidades |
-| Comportamento automático (andar, brincar, dormir) | Reprodução e raridade do ovo |
+| Comportamento automático (andar, brincar, dormir) e **escolher ficar dentro ou fora de casa** | Reprodução e raridade do ovo |
 | Eixos de personalidade (com histórico) | Posse de item, casa, cama, freezer |
 | Prontidão para interagir com outro pet | Amizade canônica (o servidor soma) |
 
@@ -93,7 +93,7 @@ O `TamagoshBrain` atual tem 12; a Fase 1 implementa 30, agrupados:
 | Grupo | Canais | Fonte |
 |---|---|---|
 | Ambiente (10) | `light`, `motion`, `shake`, `compass_delta`, `pressure_delta`, `steps`, `battery_low`, `charging`, `covered` (proximidade), `circadian` | sensores + relógio |
-| Clima/estação (4) | `rain`, `heat`, `cold`, `season_shift` | cache do servidor |
+| Clima/estação (6) | `rain`, `heat`, `cold`, `season_shift`, **`wind`**, **`storm_near`** | cache do servidor (§3.0a) |
 | Casa (4) | `comfort`, `hunger`, `energy`, `stress` | simulação local validada |
 | Social (4) | `owner_caress`, `friend_near`, `pet_near`, `play` | interação + presença |
 | Comida (4) | `carnivore`, `veggie`, `sweet`, `weird` | digestão (rampa) |
@@ -101,6 +101,32 @@ O `TamagoshBrain` atual tem 12; a Fase 1 implementa 30, agrupados:
 
 Cada canal tem: ganho, habituação (`tau_rec` 30–300 s), ruído Poisson e um flag de
 disponibilidade. Sensor ausente → canal constante em 0 e **peso 0** (não "quebra").
+
+### 3.0a Dia/noite real e clima procedural (decisão do criador — 2026-12-05)
+
+**Circadiano = relógio real do jogador.** `circadian` é uma função do horário local
+(latência zero, sem rede): nascer/pôr do sol calculados por fórmula astronômica a partir da
+celula geográfica (fallback: `America/Sao_Paulo` quando o usuário nega GPS). A cena aplica
+um gradiente de cor/ambiente em 4 faixas — amanhecer (05–08), dia (08–17), entardecer
+(17–20), noite (20–05) — interpolado suavemente, nunca "apaga e acende". Consequências:
+
+- Pets noturnos (eixo `novelty` alto + hábito) ficam mais ativos no quintal à noite; diurnos
+  dormem mais cedo. É diferenciação de temperamento visível, não punição.
+- Notificações respeitam a janela: nada de push entre 22h e 07h locais (§7 de `08`).
+- O servidor usa o mesmo cálculo para validar snapshots (`sleep` fora do padrão circadiano
+  plausível = flag leve, não ban).
+
+**Clima = híbrido (procedural determinístico + camada real).** Duas fontes, mesma interface:
+
+1. Usuário deu GPS → célula geohash-5 → Open-Meteo via `weather_cache` (TTL 3 h, D11).
+2. Negou ou offline → **PRNG determinístico**: `seed = hash(cell_id + dia_juliano)` gera uma
+   cadeia de estados (Markov de 6 condições: limpo, nublado, garoa, chuva, tempestade,
+   neblina) com transições suaves e persistência de 3–9 h por estado. Todos os jogadores na
+   mesma célula veem o mesmo céu — o clima parece "do mundo", não do app. Custo: zero API.
+
+O payload exposto ao cérebro (`wind`, `storm_near` inclusos) passa pelos mesmos 6 canais; o
+cliente interpola visualmente entre leituras (nunca "troca de repente"). Chuva forte/tempestade
+também empurra o pet para dentro (§5.1 de `02`) e desliga partículas externas do quintal.
 
 ### 3.1 Neuromoduladores
 
