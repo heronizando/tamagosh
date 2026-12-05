@@ -14,6 +14,12 @@ adota uma regra única.
 > visual atual e o gerador procedural validado estão em
 > [`10-variedade-visual.md`](10-variedade-visual.md) e
 > [`11-gerador-procedural.md`](11-gerador-procedural.md).
+>
+> **Decisão de arte (2026-12-05):** os sprites atuais foram reprovados esteticamente. O
+> caminho adotado é o gerador procedural com renderizador melhorado (degraus D1–D5 do
+> dossiê 11 §2.5 — contorno, luz fake-3D, curvas, padrões em máscara, rosto expressivo e rig
+> de animação), entregando **muitos bichos via seed única por jogador** sem depender de
+> artista; o atlas autoral (dossiê 11 §4.2) entra depois, sobre o mesmo fenótipo JSON.
 
 ---
 

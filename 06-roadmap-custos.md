@@ -228,14 +228,24 @@ free-to-play; teste A/B no soft launch.
 
 ## 7. Pipeline de arte e conteúdo
 
+> **Atualização 2026-12-05:** os sprites do protótipo foram reprovados esteticamente ("feinho")
+> e a via principal de pets passou a ser o **gerador procedural** (dossiê 11), na configuração
+> híbrida do §2.6 dele: renderizador paramétrico melhorado primeiro (degraus D1–D5, só código),
+> atlas autoral depois. **Muitos bichos (~1,9 milhão de combinações nominais, seed única por
+> jogador) são possíveis sem artista**, com custo marginal zero por criatura.
+
 1. **Tilesets comprados** (16×16) definem a paleta; o DNA modular do protótipo já monta o pet
    em 4 direções a partir de JSON.
-2. **Pet**: 4 arquétipos × 3 estágios (filhote/jovem/adulto/sênior visual) × animações
-   (idle, andar, dormir, comer, brincar) ≈ 240 frames — dá para gerar por código + retoques.
+2. **Pet (via adotada):** gerador procedural portado para C# no Unity — fenótipo JSON →
+   montagem em sockets com contorno, luz fake-3D, curvas, padrões em máscara e rosto expressivo
+   (dossiê 11 §2.5). Fase 1 = 1–2 semanas de código, sem arte manual; fase 2 = atlas autoral
+   (~350 frames, 4–6 semanas de pixel artist) plugado no mesmo fenótipo, substituindo as peças
+   paramétricas gradualmente. Os ~240 frames estimados antes viram **opcional**.
 3. **Casa**: 20 móveis em 3 temas; cada móvel é um PNG + metadata (tamanho, tags, comfort).
 4. **Conteúdo**: tudo em JSON (`foods.json`, `items.json`, `houses.json`) com `content_version`;
    publicar = subir versão, cliente baixa manifesto.
-5. **QA de arte**: checklist de recorte, pivô, escala 16 px, sombra, ordem de camada.
+5. **QA de arte**: checklist de recorte, pivô, escala 16 px, sombra, ordem de camada; para o
+   gerador, soma-se o contact sheet de 100 seeds por mudança de atlas/regras (dossiê 11 §5, item 9).
 
 **Regra:** nenhum asset entra no build sem `id` estável e metadados — senão vira dívida.
 

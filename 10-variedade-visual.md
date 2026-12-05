@@ -161,12 +161,24 @@ visual, a árvore genealógica não emociona.
 
 ## 7. O que fazer agora (ordem)
 
-1. **Adicionar estágio ao sprite** (`egg/baby/young/adult/senior`) e escala 0,55/0,8/1,0.
-2. **Trocar pés por pernas** de 2 segmentos (quadrúpede e bípede).
-3. **Camada de rosto**: 3 estilos de olho + boca/sobrancelha (expressão).
-4. **4 padrões**: pintas, listras, barriga, meias.
+> **Status 2026-12-05:** a estética atual foi reprovada e o gerador procedural do dossiê 11
+> virou a via principal de arte. A ordem abaixo foi reordenada para casar com a escada de
+> qualidade D1–D6 do dossiê 11 §2.5: os itens 1–4 são entregues por **código** (renderizador
+> paramétrico melhorado, sem artista), os itens 5+ ganham versão autoral quando o atlas ficar
+> pronto. **Sim, dá para criar muitos bichos assim**: ~1,9 milhão de combinações nominais já
+> no POC, com custo marginal zero por bicho (dossiê 11 §2.4).
+
+1. **Acabar o renderizador (D1–D3 do dossiê 11):** contorno 1 px, luz fake-3D,
+   supersampling, geometria curva e padrões como máscara de alpha — remove o visual
+   "retângulos" antes de qualquer outra coisa.
+2. **Camada de rosto (D4):** 3–6 estilos de olho + boca/sobrancelha por expressão; é o que
+   faz o bicho "encantar".
+3. **Adicionar estágio ao sprite** (`egg/baby/young/adult/senior`) e escala 0,55/0,8/1,0.
+4. **Trocar pés por pernas** de 2 segmentos (quadrúpede e bípede) com rig em pivôs (D5), e
+   **4 direções** (frente, costas, lado + espelho) para a virada lateral ao andar.
 5. **Segundo plano de corpo** (bípede vs. quadrúpede) para não depender de adereço.
-6. **Sockets** de orelha/chifre/asa/cauda (posição por corpo/estágio).
+6. **Sockets** de orelha/chifre/asa/cauda (posição por corpo/estágio) — contrato único entre
+   o desenho paramétrico e o futuro atlas autoral.
 7. **Paleta indexada** em vez de hex livre.
 8. Só então **genética e raridade** (dossiê 04 §11).
 
@@ -174,15 +186,19 @@ visual, a árvore genealógica não emociona.
 
 ## 8. Decisões que precisam do criador
 
-| # | Decisão | Impacto |
-|---|---|---|
-| V1 | Base 16×16 ou 32×32? | 16×16 é mais rápido/barato; 32×32 permite mais detalhe (o atual) |
-| V2 | Quantos planos de corpo no lançamento? | 3 é o mínimo para "espécies" diferentes |
-| V3 | Crescimento só por escala ou por proporção? | proporção custa ~2× arte, entrega 5× leitura |
-| V4 | Marcas por máscara de cor ou por sprite dedicado? | máscara é barata e combina com paleta |
-| V5 | Acessórios entram no v1? | cosmético forte, mas +1 camada |
-| V6 | Dimorfismo sexual? | dobra a arte; só depois de validar retenção |
+| # | Decisão | Impacto | Status (2026-12-05) |
+|---|---|---|---|
+| V1 | Base 16×16 ou 32×32? | 16×16 é mais rápido/barato; 32×32 permite mais detalhe (o atual) | **→ 64×64 renderizado** (supersampling 4× do POC); exibição ainda cabe em 32–48 px |
+| V2 | Quantos planos de corpo no lançamento? | 3 é o mínimo para "espécies" diferentes | **→ 5+ pelo gerador** (bípede, quadrúpede, hexápode, octópode, ave, aquático) — dossiê 11 §1 |
+| V3 | Crescimento só por escala ou por proporção? | proporção custa ~2× arte, entrega 5× leitura | **→ proporção paramétrica** (cabeça/membros escalados por parte); atlas de estágios depois |
+| V4 | Marcas por máscara de cor ou por sprite dedicado? | máscara é barata e combina com paleta | **→ máscara** (D3 do dossiê 11 §2.5) |
+| V5 | Acessórios entram no v1? | cosmético forte, mas +1 camada | adiado; gerador já cobre adornos genéticos |
+| V6 | Dimorfismo sexual? | dobra a arte; só depois de validar retenção | adiado |
 
-> **Resumo:** hoje o jogo tem **variação de adereços**, não **variedade de criaturas**.
-> Com o MVP de 2 semanas (estágios + pernas + olhos + padrões + segundo corpo), a sensação
-> muda de "o mesmo bicho com chapéus diferentes" para "bichos diferentes".
+> **Resumo:** hoje o jogo tem **variação de adereços**, não **variedade de criaturas** — e a
+> estética atual foi reprovada. A decisão do criador foi adotar o gerador procedural do
+> dossiê 11 como via principal: com o renderizador melhorado (D1–D5), o jogo passa a ter
+> **muitos bichos** (milhões de combinações, seed única por jogador) com custo marginal zero
+> e sem depender de artista. Com isso, a sensação muda de "o mesmo bicho com chapéus
+> diferentes" para "bichos diferentes", e o atlas autoral entra depois sobre o mesmo contrato
+> de fenótipo.
