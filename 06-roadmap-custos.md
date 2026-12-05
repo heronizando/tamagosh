@@ -45,6 +45,14 @@ Total até 2.0: **~70 semanas (~16 meses)**, com 20% de folga → **~19 meses**.
 
 ## 3. Fases, entregas e critérios de aceite
 
+> **Reordenação v1.1 (plano do criador — 2026-12-06):** a execução segue
+> **B0** (decisões/docs; contratação de arte em paralelo) → **B1** (higiene de repo = P0) →
+> **B2** (Sprint A "reproduzível/mobile") → **B3** (Sprint B "virar jogo" — inclui estado/
+> save/tempo autoritativo, diretor de comportamento docs/02, áudio procedural e mundo físico
+> mínimo) → **B5** (cartão compartilhável/vitrine mínima — aquisição antes de social) →
+> **B4** (variedade visual MVP; genética só depois) → port 470 (só se o A/B cego justificar)
+> → backend P2. As tabelas de fase abaixo permanecem válidas; o que muda é a ordem e os gates.
+
 ### P0 — Fundação (2 semanas)
 
 | Entrega | Aceite |
@@ -57,20 +65,24 @@ Total até 2.0: **~70 semanas (~16 meses)**, com 20% de folga → **~19 meses**.
 
 ### P1 — Vertical slice (6–8 semanas)
 
-Escopo: **1 pet, 1 casa de 2 cômodos, 4 sensores, cérebro 470, fome/sono/brincar, freezer,
+Escopo: **1 pet, 1 casa de 2 cômodos, 4 sensores, cérebro 470 (→ **condicional**: só se o
+A/B cego do diretor justificar; senão 144 + docs/02), fome/sono/brincar, freezer,
 save local. Sem backend, sem morte, sem reprodução.** Novidades de escopo (decisão do
 criador — 2026-12-05): quintal vira parte da vertical (é onde o "parecer vivo" acontece), e
-o dia/noite real é barato o bastante para entrar já aqui.
+o dia/noite real é barato o bastante para entrar já aqui. Revisado 2026-12-06 (plano v1.1):
+**áudio procedural por genoma entra na vertical**, não "depois".
 
 | Entrega | Aceite |
 |---|---|
-| Brain 470 determinístico + snapshot local | teste de determinismo passa |
-| Sensores com opt-in e degradação | desligar sensor não quebra nada |
+| Brain determinístico (144 ou 470 conforme gate 02b §4) + snapshot local | teste de determinismo passa |
+| Sensores com opt-in e degradação (v1: luz, bateria, acelerômetro, passos opt-in — 03 §3) | desligar sensor não quebra nada |
 | Casa com grade 1×1 e 2×2, cama/freezer | editar, salvar, reabrir idêntico |
 | Quintal 8 tiles + `want_outside` no LIF + toggle de câmera dentro↔fora (02 §5.1, 08 §5.4a) | pet sai e volta sozinho em cena; portão bloqueável = bug |
 | Dia/noite pelo relógio real (03 §3.0a) | abrir às 22h = noite na tela; transição suave entre faixas |
 | Clima procedural offline (Markov por seed, 03 §3.0a) | mesma célula/dia = mesmo céu; chuva empurra pet p/ dentro |
 | Loop de fome/energia/estresse | 30 min de jogo sem tocar = pet reclama, não morre |
+| Diretor de comportamento (docs/02) + cena de retorno | emoção sem HUD ≥ 80% com 3 observadores |
+| Vocalização procedural por genoma (04 §23) | dono reconhece o bicho pelo som em ≥ 3 de 5 testes |
 | 60 fps no Moto G 2022 | profiler < 16 ms, sem GC por frame |
 
 **Gate G1:** se o pet não parecer "vivo" em 5 min de teste com 3 pessoas, **parar e ajustar o
@@ -199,24 +211,28 @@ Com folga de 20%: **~2.100 h** até 2.0. Em 25 h/semana, **~19 meses**.
 | E-mail OTP | US$ 0,0004 | 1/login | provedor transacional |
 | Storage de assets | R$ 0,10/GB/mês | 2 GB | CDN incluso |
 
-### 5.4 Receita e break-even
+### 5.4 Receita e break-even (recalculado 2026-12-06 — D14 revisada)
 
-Cenário conservador: **2% de conversão**, **ARPPU R$ 25/mês** (cosméticos/casas), loja com
-15% de taxa.
+Cenário realista para o **v1.0 sem social** (D13/D20): conversão **0,8–1,2%** (F2P mobile
+solo, sem plateia/viral de parque), **ARPPU R$ 25/mês** (cosméticos/casas), loja com 15% de taxa.
 
 ```text
-receita líquida/DAU ≈ 0,02 × 25 × 0,85 / 30 ≈ R$ 0,014/dia
-10.000 DAU → ~R$ 140/dia → ~R$ 4.200/mês
+receita líquida/DAU ≈ 0,01 × 25 × 0,85 / 30 ≈ R$ 0,007/dia
+10.000 DAU → ~R$ 70/dia → ~R$ 2.100/mês
 infra 10k DAU → ~R$ 2.000–3.400/mês
-break-even operacional:
-  infra Fase A (VPS, R$ 650–850/mês)  → ~2.000–2.500 DAU
-  infra gerenciada (R$ 2.000–3.400/mês) → ~6.000–8.000 DAU
+break-even operacional (conversão 1%):
+  infra Fase A (VPS, R$ 650–850/mês)    → ~4.500–5.500 DAU
+  infra gerenciada (R$ 2.000–3.400/mês) → ~12.000–15.000 DAU
 ```
 
-Se a conversão for 1% e ARPPU R$ 15, break-even sobe para ~20k DAU — inviável para solo.
-**Conclusão:** o jogo precisa de aquisição orgânica barata (TikTok do pet "vivo") ou o
-modelo não fecha. O plano B é vender o jogo como **premium** (R$ 19,90 uma vez) em vez de
-free-to-play; teste A/B no soft launch.
+O número antigo (2% → ~2.000–2.500 DAU) assumia conversão de jogo social; sem social no
+v1.0 estava otimista ~2×. **Consequências:** (a) manter infra na Fase A (VPS) pelo máximo
+de tempo; (b) a vitrine mínima/cartão compartilhável (Bloco 5 do plano v1.1, README §1.10) é
+**pré-requisito de receita**, não opcional — aquisição orgânica barata (TikTok do pet "vivo")
+precisa de palco; (c) se o break-even não fechar em beta, a alavanca é preço/mix (premium
+R$ 19,90 como plano B, teste A/B no soft launch), **nunca** antecipar parque/GPS/P2P fora de fase.
+Com conversão 0,8% e ARPPU R$ 15, break-even passa de ~25k DAU — nesse cenário premium vira
+a aposta principal.
 
 ---
 

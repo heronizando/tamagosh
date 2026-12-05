@@ -92,7 +92,7 @@ O `TamagoshBrain` atual tem 12; a Fase 1 implementa 30, agrupados:
 
 | Grupo | Canais | Fonte |
 |---|---|---|
-| Ambiente (10) | `light`, `motion`, `shake`, `compass_delta`, `pressure_delta`, `steps`, `battery_low`, `charging`, `covered` (proximidade), `circadian` | sensores + relógio |
+| Ambiente (10) | `light`, `motion`, `shake`, ~~`compass_delta`~~†, ~~`pressure_delta`~~†, `steps`, `battery_low`, `charging`, `covered` (proximidade), `circadian` | sensores + relógio |
 | Clima/estação (6) | `rain`, `heat`, `cold`, `season_shift`, **`wind`**, **`storm_near`** | cache do servidor (§3.0a) |
 | Casa (4) | `comfort`, `hunger`, `energy`, `stress` | simulação local validada |
 | Social (4) | `owner_caress`, `friend_near`, `pet_near`, `play` | interação + presença |
@@ -101,6 +101,30 @@ O `TamagoshBrain` atual tem 12; a Fase 1 implementa 30, agrupados:
 
 Cada canal tem: ganho, habituação (`tau_rec` 30–300 s), ruído Poisson e um flag de
 disponibilidade. Sensor ausente → canal constante em 0 e **peso 0** (não "quebra").
+
+† **Corte de sensores no v1 (decisão do criador — 2026-12-06):** `compass_delta` e
+`pressure_delta` (bússola/barômetro) saem do v1 — disponibilidade baixa em aparelhos
+entry-level, impacto de gameplay ~0 e custo de permissão/LGPD sem contrapartida. Ficam
+ligados de verdade: **luz → sono** (universal, sem permissão), **bateria → cansaço**
+(universal), **acelerômetro → brincar** (`motion`/`shake`) e **passos → energia** (opt-in).
+Regra geral: sensores só importam em **foreground**; não há foreground service — com o app
+fechado, o pet "vive" no servidor via timestamps (D6), nunca via sensor.
+
+### 3.0b Diretor de comportamento (camada por cima do LIF)
+
+O LIF sozinho pode emergir como ruído legível para o pesquisador e ininteligível para o
+jogador. O **diretor** é uma camada fina de prioridade que **traduz** estado interno em
+expressão externa, sem nunca contradizer a rede (regra completa em `docs/02-behavior-director.md`):
+
+- **Contrato:** todo evento interno relevante (volta do dono, emburrice, fome, hora de
+  dormir, luz baixa) produz expressão visível em **≤ 2 s**, via animação própria ou fila de
+  prioridade (cumprimento > necessidade > idle).
+- O diretor escolhe *qual* expressão tocar e *quando*; o LIF decide *o estado*. Se os dois
+  divergirem, o LIF vence e o diretor reagenda — nunca inventa comportamento.
+- **Gate do port 470:** antes de portar 144→470 neurônios, roda A/B cego (mesma seed,
+  mesmo estímulo, build 144 vs. 470 com diretor ativo). Se 470 não ganhar legibilidade
+  perceptível (meta ≥ 80% de leitura correta por observador), o port é adiado — economiza
+  semanas de trabalho por uma métrica de vaidade.
 
 ### 3.0a Dia/noite real e clima procedural (decisão do criador — 2026-12-05)
 
@@ -195,7 +219,7 @@ Cache de 7 dias; custo ~US$ 0,002/pet/mês.
 
 ```proto
 syntax = "proto3";
-package tamagosh.brain.v1;
+package mirim.brain.v1;  // ex-tamagosh.brain.v1 — rebrand D15 (2026-12-06); schema/field numbers congelados, só o namespace muda
 
 message BrainSnapshot {
   uint32 schema        = 1;   // 1
@@ -274,7 +298,24 @@ espera a profunda.
 prontidão; **não** altera saldo, ovos ou raridade. Um cérebro forjado só produz um pet
 "estranho", nunca vantagem econômica.
 
-### 7.1 Detecção de anomalia (fila)
+### 7.1 Determinismo honesto (revisão D4 — 2026-12-06)
+
+Float IEEE em LIF **diverge entre ARM (celular) e x86 (servidor/simulador)** após poucos
+minutos de simulação caótica; plasticidade e estímulos externos tornam replay exato
+impossível de prometer. Decisão: **manter float e não prometer replay**. O que vale:
+
+- **Determinismo = mesma seed + mesmos estímulos + mesma versão de topologia**, dentro do
+  mesmo aparelho. É o que o teste EditMode de seed fixa valida (Sprint A).
+- O servidor **não re-simula** o cérebro para auditar; ele valida **limites** (tabela V1–V15
+  acima: deltas clampados, estatísticas plausíveis, digest de eventos). Anti-cheat por
+  bounds, não por replay.
+- Consequência prática: nada no produto (certificado de linhagem E2, "seed verificável")
+  pode afirmar "reproduza e obtenha o mesmo comportamento". Seed determina **genoma/
+  fenótipo inicial**, não a história viva do pet. Textos de marketing seguem essa linha.
+- Alternativa descartada: ponto fixo Q16.16 no passo LIF (daria replay cross-platform, mas
+  custa performance, complexidade e reescreve o POC validado — não paga o custo solo).
+
+### 7.2 Detecção de anomalia (fila)
 
 - Distribuição de pesos vs. população da mesma topologia (z-score > 4 → quarentena).
 - Aprendizado impossível: `Σ|Δw|` alto por muitas horas seguidas.
@@ -284,7 +325,7 @@ prontidão; **não** altera saldo, ovos ou raridade. Um cérebro forjado só pro
 Quarentena não pune: apenas marca, mantém o último snapshot válido e gera relatório. Ban só
 com evidência repetida e revisão humana.
 
-### 7.2 Reconciliação no cliente
+### 7.3 Reconciliação no cliente
 
 ```text
 POST /brain -> 409 { accepted_seq, reason }

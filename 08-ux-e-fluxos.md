@@ -235,7 +235,7 @@ despedida (porta aberta 24 h; push único "X precisa de você agora")
 
 | Estado | Mensagem | Ação |
 |---|---|---|
-| Sem sensor | "Este aparelho não tem barômetro" | canal desligado, resto funciona |
+| Sem sensor | "Este aparelho não tem este sensor" | canal desligado, resto funciona (v1: luz, bateria, acelerômetro, passos opt-in; barômetro/bússola cortados — 03 §3) |
 | Permissão negada | "Sem localização, o parque fica indisponível" | link para ajustes |
 | Offline | "Modo caseiro: o pet continua com você" | nada bloqueia |
 | Freezer cheio | "O freezer está cheio (7/7)" | vender/descartar/comer |

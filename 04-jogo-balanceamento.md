@@ -19,6 +19,12 @@ decide. Unidade de tempo: **hora real** (sem aceleração em produção).
 **Sessão-alvo:** 4–8 min, 2–3×/dia. Se o jogador precisar ficar 30 min para "não matar" o
 pet, o design falhou.
 
+**Legibilidade primeiro (revisão 2026-12-06):** as três escalas acima têm contrato
+comportamental detalhado em `docs/01-core-loop.md` (sessão 30 s / ritual 5 min / ciclo de
+dia) e garantia de expressão em `docs/02-behavior-director.md` (todo estado interno relevante
+→ expressão externa em ≤ 2 s, sem HUD). Contagem de neurônios não é meta de produto;
+legibilidade é — o port 144→470 só roda se o A/B cego do diretor justificar (02b §4).
+
 ---
 
 ## 2. Escalas e simulação
@@ -209,6 +215,37 @@ carente (36 h), a escada inteira comprime proporcionalmente.
 - Notificações locais são agendadas no pause; push cobre o caso de o app nunca reabrir.
 - **Nunca** morrer por: servidor fora, fuso, atualização, bug. O cálculo só usa tempo
   canônico e condições explícitas.
+
+---
+
+## 7a. Escada de negligência — "fugiu" antes de "morreu" (revisão D6+D9 — 2026-12-06)
+
+A escada de §7 descreve o que o pet *sente*; esta seção define o que acontece com o *vínculo*
+quando a ausência ultrapassa a autonomia. Regra central: **perda narrativa, não perda de
+progresso**. Negligência nunca vira "pague ou morre".
+
+| Tempo sem abrir | Estado | O que o jogador encontra ao voltar |
+|---|---|---|
+| até autonomia (§7) | esperando | avisos escalonados normais (notificações, diário) |
+| autonomia + 24 h | **despedida** (§8.1) com guardiões ativos | resgate possível; se HP zerar aqui → morte `inania`/`descuridio` **somente** com freezer vazio e sem guardião |
+| despedida esgotada sem guardião | **fugiu** (estado novo em `life_state`) | o pet foi viver sozinho; memorial parcial mostra "partiu explorando"; **recuperável na 1ª vez**: ele volta após 3–7 dias com presente ("sentiu sua falta"), arco de redenção |
+| 2ª fuga em diante | vai para o **ninho-albergue** (§8.4) | resgate grátis 1×; depois, custo simbólico de moeda (nunca dinheiro real) |
+
+Detalhes de regra:
+
+- **Fuga ≠ morte.** Não gera epitáfio permanente na 1ª vez; linhagem e casa preservadas;
+  amizade reinicia em neutra (não em ódio — sem punição tóxica).
+- **Notificação desligada ≠ negligência total:** o contador da escada considera a permissão
+  de notificação. Quem desligou push mas abre o app normalmente não é penalizado; quem nem
+  abre é notificado pelo canal restante (e-mail, se opt-in).
+- **Cap offline de 72 h (D6):** ações offline limitam-se às já previstas (freezer auto,
+  digestão, sono); a escada de fuga só avança por **timestamp canônico do servidor**, nunca
+  por relógio local — fuso/atualização/servidor fora não contam como ausência.
+- **Sitter:** grátis limitado (ex.: 1 fim de semana/mês, substituindo "1 por estação");
+  pago ilimitado (150 moedas). Sitter pausa a escada inteira (inclusive a fuga), não só a morte.
+- **Métrica de beta:** pergunta direta pós-evento — *"como você se sentiu?"* com opções
+  (emocionado / indiferente / **raiva**). Meta: raiva < 10%. Se estourar, a escada comprime
+  para menos estados punitivos, não para mais notificações.
 
 ---
 

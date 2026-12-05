@@ -261,6 +261,13 @@ Cada traço é um par de alelos (dominante/recessivo). O filho herda dos pais co
 
 Com 350 frames, um pixel artist entrega em **4–6 semanas**; um júnior, 8–10.
 
+> **Decisão de arte — lead time (2026-12-06, plano v1.1 Bloco 0.8):** a contratação do atlas
+> deve acontecer **agora**, em paralelo aos blocos de código — é o único item do plano com
+> lead time externo (~R$ 2–4k dentro do orçamento inicial, ou asset pack adaptado como
+> fallback). Sem o atlas aprovado, os degraus D5/D6 da escada §2.5 ficam bloqueados e o port
+> para Unity herda a estética reprovada. O gerador monta; a beleza vem do atlas. Contrato de
+> entrega: sockets e ordem de camadas deste doc + fenótipo JSON estável (contrato A/B/C §2.9).
+
 ### 4.3 Crescimento (o que faltava no protótipo)
 
 Não é escala: é **proporção**.

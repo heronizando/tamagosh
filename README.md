@@ -1,8 +1,13 @@
-# Dossiê Técnico — Tamagosh
+# Dossiê Técnico — Mirim (ex-Tamagosh)
 
-**Versão:** 1.0 · **Data:** 2026-12-04 · **Escopo:** projeto completo, execução solo
-**Fontes:** `GDD_TAMAGOSH.md`, `hud.md` e leitura do protótipo Unity em
+**Versão:** 1.1 · **Data:** 2026-12-06 · **Escopo:** projeto completo, execução solo
+**Fontes:** `GDD_MIRIM.md` (ex-`GDD_TAMAGOSH.md`), `hud.md` e leitura do protótipo Unity em
 `D:\Projetos\ANDROID\tamagosh\TamagoshUnity` (código + cena + `ProjectSettings`).
+
+> **Rebrand (2026-12-06, D15):** o produto passa de *Tamagosh* para **Mirim**. "Tamagosh" é
+> derivativo de "Tamagotchi" (marca registrada da Bandai) — risco jurídico real e desnecessário.
+> Bundle id: `com.heronizando.mirim`. Verificação INPI (classes 9/41 — "mirim" é palavra comum,
+> preferir marca mista nominativa+logo), domínio e handles antes do soft launch.
 
 Este documento fecha as decisões que o GDD deixou em aberto (§12) e transforma a visão em
 um plano construível. Onde o GDD e o `hud.md` divergem, o dossiê aponta a divergência e
@@ -101,7 +106,7 @@ para lançar.
 | Engine | Unity **6000.3.29f1**, URP 2D, Input System, Cinemachine, AI Navigation, Splines, TextMeshPro |
 | Cena | `Assets/Scenes/TamagoshPreview.unity`, câmera ortográfica em `size = 8`; `hud.md` §4.3 recomenda 8 (o GDD ainda fala em 18 — ver §1.3) |
 | Cérebro | `TamagoshBrain.cs`: **12 canais sensoriais**, 7 populações interneurônios × 12 neurônios, 6 populações motoras × 10, passo LIF de 50 ms, `tau_m = 80 ms`, pesos plásticos 13×7 |
-| Sensores | Acelerômetro, giroscópio, barômetro, luz, bússola e bateria via Input System, com detecção de disponibilidade e liga/desliga individual |
+| Sensores | Acelerômetro, giroscópio, luz e bateria via Input System, com detecção de disponibilidade e liga/desliga individual. **Corte v1 (2026-12-06):** barômetro e bússola fora — baixa disponibilidade, impacto ~0, custo de permissão/LGPD (03 §3) |
 | Casa | 2 cômodos em grade **1×1**, `maxBeds = 2`, itens Cama/Freezer/Academia/Computador/Incubadora, limites de caminhada em retângulos fixos no código |
 | Genética | `CreatureDNA` com 4 presets + gerador procedural — **apenas visual** (sem herança, sem raridade jogável) |
 | HUD | Construída em código (uGUI), `1080×1920`, `matchWidthOrHeight = 0.5`, orientação automática, zoom de câmera clampeado em 2–8 |
@@ -149,18 +154,18 @@ para lançar.
 | D1 | Plataforma | **Android primeiro**; iOS só depois de retenção D7 ≥ 25% e receita que pague o port |
 | D2 | Orientação/tela | **Paisagem travada**, canvas `1280×720`, `matchWidthOrHeight = 1` (conforme `hud.md`) |
 | D3 | Câmera | Presets **Close 2 / View 4 / Edit 6 / Wide 8**; o `18` do GDD está obsoleto para a arte atual |
-| D4 | Cérebro | **Local, 20 Hz, determinístico por seed do genoma**; topologia Pestinha adaptada (470 neurônios) |
+| D4 | Cérebro | **Local, 20 Hz, determinístico por seed do genoma**; topologia Pestinha adaptada (470 neurônios). **Determinismo honesto (revisado 2026-12-06):** float LIF diverge ARM↔x86; plasticidade quebra replay exato → o servidor valida **bounds**, não replay (03 §6.1). O port 144→470 só acontece se o A/B cego de legibilidade do diretor (docs/02) justificar |
 | D5 | Sync neural | **Snapshot protobuf delta a cada 3 min** em foreground e ao pausar; servidor valida limites |
 | D6 | Tempo | **Servidor autoritativo** com `lease` de 30 min para jogo offline; ações offline limitadas a 72 h |
 | D7 | Save | **SQLite local + Postgres remoto**; o servidor guarda o estado canônico e o último snapshot válido |
 | D8 | Economia | **Ledger de dupla entrada**, moeda inteira, `idempotency_key` em toda transação; **sem troca de itens entre jogadores no v1.0** |
-| D9 | Morte | **Só por negligência** (nunca por calendário/idade/offline); máquina de estados com despedida resgatável, causas nomeadas e custódia p/ conta abandonada (04 §8, revisado 2026-12-06); sênior tem "Passagem" opcional |
+| D9 | Morte | **Só por negligência** (nunca por calendário/idade/offline); máquina de estados com despedida resgatável, causas nomeadas e custódia p/ conta abandonada (04 §8, revisado 2026-12-06); sênior tem "Passagem" opcional. **Escada de fuga (revisado 2026-12-06):** a negligência prolongada termina em `fugiu` (recuperável na 1ª vez), não em morte direta — ver 04 §7a |
 | D10 | Visão | **100% on-device no v1** (ML Kit/TFLite); nuvem só para reclassificação opt-in, limitada |
 | D11 | Clima | **Cache por célula geohash-5, TTL 3 h**, Open-Meteo (conferir licença comercial) |
 | D12 | Widget | **Fora do v1**; notificações locais agendadas + push para avisos de ausência |
 | D13 | Social | **Fase 2** (amizade, visitas assíncronas, reprodução); parque em tempo real só na Fase 3 |
-| D14 | Monetização | **Cosméticos, casas e QoL**; sem venda de raridade, moeda forte ou vantagem competitiva |
-| D15 | Nome | "Tamagosh" permanece como *working title*; verificar marca/domínio antes do soft launch |
+| D14 | Monetização | **Cosméticos, casas e QoL**; sem venda de raridade, moeda forte ou vantagem competitiva. **Break-even recalculado (2026-12-06):** conversão **0,8–1,2%** no v1.0 (sem social, sem plateia — D13/D20), não 2% (06 §5.4). Se não fechar: vitrine/cartão compartilhável (docs/05) antes de qualquer antecipação de social |
+| D15 | Nome | **Mirim** (rebrand aprovado pelo criador em 2026-12-06; ex-working-title "Tamagosh", descartado por proximidade com "Tamagotchi"/Bandai). Bundle id `com.heronizando.mirim`. Pendências: INPI classes 9/41 (marca mista), domínio, handles — antes do soft launch |
 | D16 | Idade mínima | **13+** com *age gate*; abaixo disso bloqueado (LGPD art. 14 simplificada) |
 | D17 | Idiomas | pt-BR no lançamento; en/es por arquivo de localização desde o início |
 | D18 | Multi-dispositivo | **1 sessão ativa por conta**; troca de aparelho exige confirmação por e-mail |
@@ -202,8 +207,10 @@ para lançar.
 | 50k DAU | **US$ 600–1.200** + suporte |
 | Custo fixo inicial | **< R$ 2.000** (Play Console US$ 25, tilesets, fontes) |
 
-Break-even com cosméticos a 2% de conversão e ARPPU de R$ 25 fica em **~2.000–2.500 DAU**
-com a infra da Fase A (VPS) e **~6.000–8.000 DAU** se a infra gerenciada entrar cedo.
+Break-even com cosméticos: conversão **0,8–1,2%** no v1.0 (sem social — D14 revisada
+2026-12-06) e ARPPU de R$ 25 fica em **~4.500–5.500 DAU** com a infra da Fase A (VPS) e
+**~12.000–15.000 DAU** se a infra gerenciada entrar cedo. O cartão compartilhável (docs/05)
+é pré-requisito de receita, não opcional.
 
 ### 1.6 Riscos que podem matar o projeto
 

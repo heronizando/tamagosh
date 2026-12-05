@@ -139,7 +139,7 @@ create table pet (
   health            numeric(5,2) not null default 100,
   friendship_owner  smallint not null default 20,
   is_alive          boolean not null default true,
-  life_state        text not null default 'saudavel',   -- saudavel | debilitado | critico | despedida | falecido | custodia (04 §8.1)
+  life_state        text not null default 'saudavel',   -- saudavel | debilitado | critico | despedida | fugiu | falecido | custodia (04 §8.1, §7a)
   died_at           timestamptz,
   death_cause       text,            -- inania | descuridio | intemperie | agressao | passagem (nunca idade/offline; 04 §8.2)
   resolved_through  timestamptz not null,
